@@ -39,7 +39,7 @@ export function PublicPage({ title = 'Home' }: { title?: string } = {}) {
           </p>
           <div className="mt-[25px] flex items-center gap-[27px]">
             <Link
-              className="inline-flex items-center gap-4 rounded-[6px] bg-[#1d2820] px-[18px] py-[14px] text-xs font-bold text-white hover:bg-[#344d39]"
+              className="inline-flex items-center gap-4 rounded-[6px] bg-[#1d2820] px-[18px] py-[14px] text-xs font-bold text-white hover:bg-hover"
               to="/register"
             >
               Start for free <span>↗</span>

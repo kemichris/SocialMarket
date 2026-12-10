@@ -9,6 +9,7 @@
   --color-ink: #202820;
   --color-muted: #737a73;
   --color-border: #374151;
+  --color-hover: #344d39
 }
 
 @layer base {
