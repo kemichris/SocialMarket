@@ -1,9 +1,9 @@
 import { Navigate, useRoutes } from 'react-router-dom';
 
 import { publicRoutes } from './public.routes';
-// import { userRoutes } from './user.routes';
+import { userRoutes } from './user.routes';
 import { adminRoutes } from './admin.routes';
-// import { ProtectedRoute } from './ProtectedRoute';
+import { ProtectedRoute } from './ProtectedRoute';
 
 
 

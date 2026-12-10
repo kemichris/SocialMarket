@@ -6,9 +6,8 @@ import { HiOutlineBars3, HiOutlineXMark } from "react-icons/hi2";
 import { Button } from "../common/Button";
 // import { MobileMenu } from "./MobileMenu";
 
-import Logo from "../../assets/cm-logo.png";
+import Logo from "../../assets/NumlyVirtual-logo.png"
 
-import "../../styles/layout/navbar.css";
 
 export function Navbar() {
     // const [activeMenu, setActiveMenu] = useState(null);
@@ -48,13 +47,8 @@ export function Navbar() {
                     </Link>
 
                     <Button
-                        text="Open Account"
-                        to="/register"
-                        style={{
-                            background:
-                                "linear-gradient(to right, #0184C7, #e5e7eb, #0184C7)",
-                            color: "#111827",
-                        }}
+                        text="Get Started"
+                       
                     />
                 </div>
 

@@ -1,5 +1,6 @@
 import { PublicLayout } from "../pages/layouts/PublicLayout";
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { Home } from "../pages/public/Home";
 
 export const publicRoutes = [
     // {
@@ -25,10 +26,10 @@ export const publicRoutes = [
                 path: '/',
                 element: <Home />,
             },
-            {
-                path: '/about',
-                element: <About />,
-            },
+            // {
+            //     path: '/about',
+            //     element: <About />,
+            // },
             {
               path: '/not-found',
               element: <NotFoundPage />
