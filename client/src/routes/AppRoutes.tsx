@@ -1,4 +1,4 @@
-import { Navigate, useRoutes } from 'react-router-dom';
+import { Navigate, useRoutes, type RouteObject } from 'react-router-dom';
 
 import { publicRoutes } from './public.routes';
 import { userRoutes } from './user.routes';
@@ -8,7 +8,7 @@ import { ProtectedRoute } from './ProtectedRoute';
 
 
 export default function AppRoutes() {
-    return useRoutes([
+    const routes: RouteObject[] = [
         ...publicRoutes,
         {
             element: <ProtectedRoute allowedRoles={['user']} />,
@@ -22,5 +22,6 @@ export default function AppRoutes() {
             path: '*',
             element: <Navigate to="/not-found" replace />,
         },
-    ]);
+    ];
+    return useRoutes(routes);
 }

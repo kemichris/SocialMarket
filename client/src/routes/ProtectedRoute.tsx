@@ -1,16 +1,36 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet } from "react-router-dom";
 
-export function ProtectedRoute({ allowedRoles = [] }) {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-    const role = typeof window !== 'undefined' ? (localStorage.getItem('role')) : null;
+export function ProtectedRoute({
+  allowedRoles = [],
+}: {
+  allowedRoles?: string[];
+}) {
+  const role =
+    typeof window !== "undefined"
+      ? (localStorage.getItem("role") ??
+        localStorage.getItem("NumlyVirtual-role"))
+      : null;
+  const token =
+    typeof window !== "undefined"
+      ? (localStorage.getItem("token") ?? role)
+      : null;
 
-    if (!token) {
-        return <Navigate to="/login" replace />;
-    }
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
 
-    if (allowedRoles.length > 0 && !allowedRoles.includes(role)) {
-        return <Navigate to={role === 'admin' ? '/admin' : '/dashboard'} replace />;
-    }
+  const normalizedRole = role === "customer" ? "user" : role;
+  if (
+    allowedRoles.length > 0 &&
+    (!normalizedRole || !allowedRoles.includes(normalizedRole))
+  ) {
+    return (
+      <Navigate
+        to={normalizedRole === "admin" ? "/admin" : "/dashboard"}
+        replace
+      />
+    );
+  }
 
-    return <Outlet />;
+  return <Outlet />;
 }

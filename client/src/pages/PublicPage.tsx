@@ -18,7 +18,7 @@ const features = [
   ],
 ];
 
-export function PublicPage() {
+export function PublicPage({ title = 'Home' }: { title?: string } = {}) {
   return (
     <div className="mx-auto max-w-[1240px]">
       <section className="grid min-h-[596px] grid-cols-[1.05fr_.95fr] items-center overflow-hidden px-[72px] py-[56px] pb-[60px] max-[900px]:px-[38px] max-[650px]:block max-[650px]:px-[23px] max-[650px]:pb-8 max-[650px]:pt-[49px]">
