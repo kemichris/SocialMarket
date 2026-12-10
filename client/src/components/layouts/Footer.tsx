@@ -9,7 +9,7 @@ export function Footer() {
       <span className="max-[650px]:order-3 max-[650px]:w-full">
         Messaging infrastructure for teams that move fast.
       </span>
-      <span>© {new Date().getFullYear()} SocialMarket</span>
+      <span>© {new Date().getFullYear()} NumlyVirtual</span>
     </footer>
   );
 }
