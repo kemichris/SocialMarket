@@ -18,7 +18,7 @@ export function Navbar() {
 
   return (
     <>
-      <nav className="flex items-center justify-between fixed w-[90%] top-4 left-1/2 -translate-x-1/2 px-6 rounded-2xl shadow-lg shadow-black/22 bg-background/75 backdrop-blur-lg z-50">
+      <nav className="flex items-center justify-between fixed w-[90%] top-4 left-1/2 -translate-x-1/2 px-6 rounded-2xl shadow-lg shadow-black/22 bg-background/50 backdrop-blur-lg z-50">
         <img src={Logo} alt="Logo" className="w-36 h-auto" />
 
         {/* Desktop Navigation */}

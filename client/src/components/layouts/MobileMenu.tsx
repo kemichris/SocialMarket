@@ -8,7 +8,12 @@ const navigation = [
   { label: 'Developers', id: 'developers' },
 ];
 
-export function MobileMenu({ open, onClose }) {
+interface MobileMenuProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function MobileMenu({ open, onClose }: MobileMenuProps ) {
   return (
     <>
       {/* Backdrop */}
