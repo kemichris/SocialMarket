@@ -35,21 +35,21 @@ export function WorkspacePage({
           <div className="text-[9px] font-bold tracking-[1.6px] text-[#6c776c]">
             {admin ? "OPERATIONS" : "YOUR WORKSPACE"}
           </div>
-          <h1 className="my-[9px] mb-[5px] font-[Manrope,sans-serif] text-[25px] font-bold tracking-[-.7px] text-[#29342b]">
+          <h1 className="my-[9px] mb-1.25 font-[Manrope,sans-serif] text-[25px] font-bold tracking-[-.7px] text-[#29342b]">
             {title}
           </h1>
-          <p className="text-[11px] text-[#858d85]">
+          <p className="text-2.75 text-[#858d85]">
             {admin
               ? "Monitor and manage your NumlyVirtual platform."
               : "Here's what's happening with your account today."}
           </p>
         </div>
         <div className="flex gap-[9px] max-[650px]:w-full">
-          <button className="rounded border border-[#e5e9e4] bg-white px-[13px] py-[10px] text-[10px] text-[#39443b]">
+          <button className="rounded border border-[#e5e9e4] bg-white px-3.25 py-2.5 text-2.5 text-[#39443b]">
             Last 30 days⌄
           </button>
           <Link
-            className="ml-auto rounded bg-[#1d2820] px-[13px] py-[10px] text-[10px] font-bold text-white"
+            className="ml-auto rounded bg-[#1d2820] px-3.25 py-2.5 text-2.5 font-bold text-white"
             to={admin ? "/admin/providers" : "/app/buy"}
           >
             {admin ? "Add provider" : "＋ Buy a number"}
@@ -65,21 +65,21 @@ export function WorkspacePage({
             <div className="text-[9px] font-bold tracking-[.8px] text-[#858d85]">
               {label}
             </div>
-            <strong className="my-2 block font-[Manrope,sans-serif] text-[25px] font-bold tracking-[-.8px] text-[#2f3b31] max-[650px]:my-1 max-[650px]:text-[22px]">
+            <strong className="my-2 block font-[Manrope,sans-serif] text-[25px] font-bold tracking-[-.8px] text-[#2f3b31] max-[650px]:my-1 max-[650px]:text-5.5">
               {admin && label === "ACTIVE NUMBERS" ? "1,842" : value}
             </strong>
             <span className="text-[9px] text-[#5c986a]">{change}</span>
           </article>
         ))}
       </div>
-      <div className="mt-[14px] grid grid-cols-[minmax(0,1.7fr)_minmax(260px,1fr)] gap-[14px] max-[900px]:grid-cols-1 max-[650px]:mt-[10px] max-[650px]:gap-[10px]">
-        <section className="rounded-[7px] border border-[#e9ede8] bg-white p-[17px] max-[650px]:p-[13px]">
+      <div className="mt-[14px] grid grid-cols-[minmax(0,1.7fr)_minmax(260px,1fr)] gap-[14px] max-[900px]:grid-cols-1 max-[650px]:mt-2.5 max-[650px]:gap-2.5">
+        <section className="rounded-[7px] border border-[#e9ede8] bg-white p-[17px] max-[650px]:p-3.25">
           <div className="flex items-start justify-between">
             <div>
-              <h2 className="mb-[5px] font-[Manrope,sans-serif] text-[13px] font-bold text-[#354036]">
+              <h2 className="mb-1.25 font-[Manrope,sans-serif] text-3.25 font-bold text-[#354036]">
                 Message activity
               </h2>
-              <p className="text-[11px] text-[#858d85]">
+              <p className="text-2.75 text-[#858d85]">
                 Messages received over the last 7 days
               </p>
             </div>
@@ -88,7 +88,7 @@ export function WorkspacePage({
             </button>
           </div>
           <div className="mt-[17px] flex h-[189px]">
-            <div className="flex flex-col justify-between pb-5 pr-[10px] text-[8px] text-[#a6ada6]">
+            <div className="flex flex-col justify-between pb-5 pr-2.5 text-[8px] text-[#a6ada6]">
               <span>500</span>
               <span>400</span>
               <span>300</span>
@@ -96,7 +96,7 @@ export function WorkspacePage({
               <span>100</span>
             </div>
             <div className="relative min-w-0 flex-1">
-              <div className="absolute inset-0 bottom-[22px] flex flex-col justify-between">
+              <div className="absolute inset-0 bottom-5.5 flex flex-col justify-between">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <i key={i} className="h-px bg-[#f0f2ef]" />
                 ))}
@@ -137,10 +137,10 @@ export function WorkspacePage({
         </section>
         <section className="rounded-[7px] border border-[#e9ede8] bg-white p-[17px] max-[900px]:grid max-[900px]:grid-cols-2 max-[900px]:gap-x-5 max-[650px]:block">
           <div className="mb-2 max-[900px]:col-span-2">
-            <h2 className="mb-[5px] font-[Manrope,sans-serif] text-[13px] font-bold text-[#354036]">
+            <h2 className="mb-1.25 font-[Manrope,sans-serif] text-3.25 font-bold text-[#354036]">
               Quick actions
             </h2>
-            <p className="text-[11px] text-[#858d85]">
+            <p className="text-2.75 text-[#858d85]">
               Common tasks, one click away
             </p>
           </div>
@@ -150,7 +150,7 @@ export function WorkspacePage({
             ["◉", "Add funds", "Top up your balance", "wallet"],
           ].map(([icon, name, detail, route]) => (
             <Link
-              className="flex items-center gap-[10px] border-t border-[#f0f2ef] py-3"
+              className="flex items-center gap-2.5 border-t border-[#f0f2ef] py-3"
               key={name}
               to={admin ? "/admin/orders" : `/app/${route}`}
             >
@@ -158,7 +158,7 @@ export function WorkspacePage({
                 {icon}
               </span>
               <span className="flex-1">
-                <b className="block text-[10px]">{name}</b>
+                <b className="block text-2.5">{name}</b>
                 <small className="mt-[3px] block text-[8px] text-[#899089]">
                   {detail}
                 </small>
@@ -168,13 +168,13 @@ export function WorkspacePage({
           ))}
         </section>
       </div>
-      <section className="mt-[14px] rounded-[7px] border border-[#e9ede8] bg-white p-[17px] pb-[5px] max-[650px]:p-[14px]">
+      <section className="mt-[14px] rounded-[7px] border border-[#e9ede8] bg-white p-[17px] pb-1.25 max-[650px]:p-[14px]">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="mb-[5px] font-[Manrope,sans-serif] text-[13px] font-bold text-[#354036]">
+            <h2 className="mb-1.25 font-[Manrope,sans-serif] text-3.25 font-bold text-[#354036]">
               {admin ? "Recent platform activity" : "Recent messages"}
             </h2>
-            <p className="text-[11px] text-[#858d85]">
+            <p className="text-2.75 text-[#858d85]">
               Your latest activity at a glance
             </p>
           </div>
@@ -192,7 +192,7 @@ export function WorkspacePage({
                 {["SERVICE", "NUMBER", "MESSAGE", "TIME", "STATUS"].map(
                   (item) => (
                     <th
-                      className="border-t border-[#f0f2ef] px-[10px] py-3 text-[8px] font-bold tracking-[.7px] text-[#a0a8a0]"
+                      className="border-t border-[#f0f2ef] px-2.5 py-3 text-[8px] font-bold tracking-[.7px] text-[#a0a8a0]"
                       key={item}
                     >
                       {item}
@@ -206,7 +206,7 @@ export function WorkspacePage({
                 <tr key={row[0]}>
                   {row.map((cell, i) => (
                     <td
-                      className="whitespace-nowrap border-t border-[#f0f2ef] px-[10px] py-3 text-[9px] text-[#606b61]"
+                      className="whitespace-nowrap border-t border-[#f0f2ef] px-2.5 py-3 text-[9px] text-[#606b61]"
                       key={i}
                     >
                       {i === 4 ? (
@@ -218,7 +218,7 @@ export function WorkspacePage({
                       )}
                     </td>
                   ))}
-                  <td className="whitespace-nowrap border-t border-[#f0f2ef] px-[10px] py-3 text-[9px] text-[#606b61]">
+                  <td className="whitespace-nowrap border-t border-[#f0f2ef] px-2.5 py-3 text-[9px] text-[#606b61]">
                     <span className="rounded-full bg-[#edf6ee] px-2 py-1 text-[8px] text-[#579264]">
                       ● Received
                     </span>
