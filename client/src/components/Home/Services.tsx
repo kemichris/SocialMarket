@@ -69,9 +69,9 @@ export function Services() {
     },
   ];
   return (
-    <section className="px-8 md:px-18 mt-16">
+    <section className="px-8 md:px-18 mt-16 pb-16">
       <p className="uppercase text-sm font-bold text-green">Services</p>
-      <h2 className="font-semibold my-4">Everything you need in one place</h2>
+      <h2 className="font-semibold my-2">Everything you need in one place</h2>
       <p className="text-muted">
         Find a service, choose a country, and receive messages in one secure
         workspace.

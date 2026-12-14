@@ -2,20 +2,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #202820; /* blue*/
   --color-green: #559369;
   --color-green-light: #6da67a;
   --color-color: #202820;
   --color-background: #fff;
+  --color-bg-dark: #182821;
   --color-ink: #202820;
   --color-muted: #737a73;
   --color-border: #e4e4e7;
-  --color-hover: #344d39
+  --color-hover: #344d39;
+  --color-card: #F6F9F5;
 }
 
 @layer base {
   * {
-    font-family: "DM Sans", sans-serif;
+    font-family: "Manrope", sans-serif;
     box-sizing: border-box;
     margin: 0;
   }
