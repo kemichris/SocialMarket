@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ServiceCard } from "./ServiceCard";
 
 export function Services() {
@@ -75,7 +76,7 @@ export function Services() {
         Find a service, choose a country, and receive messages in one secure
         workspace.
       </p>
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-8 mb-4">
         {services.map((service) => (
           <ServiceCard
             key={service.id}
@@ -87,6 +88,11 @@ export function Services() {
           />
         ))}
       </div>
+      <div className="flex justify-end">
+        <Link to='/catalog' className="text-green text-sm font-medium hover:scale-[.9] transition-all duration-300 ">Full Catalog <span className="ml-1.75">→</span></Link>
+      
+      </div>
+     
     </section>
   );
 }
