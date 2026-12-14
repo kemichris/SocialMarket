@@ -4,7 +4,7 @@ import { Button } from "../common/Button";
 
 export function Hero() {
   return (
-    <section className="grid  grid-cols-[1.05fr_.95fr] items-center overflow-hidden px-18 pt-40 pb-15">
+    <section className="grid  grid-cols-1 md:grid-cols-2 items-center px-8 md:px-18 pt-40 pb-15 ">
       <div className="relative z-2">
         <div className="text-[9px] font-bold tracking-[1.6px] text-muted">
           <span className="mr-2 inline-block h-1.75 w-1.75 rounded-full bg-[#70aa79]" />{" "}
@@ -21,8 +21,8 @@ export function Hero() {
           phone numbers and messaging tools built for the way you work.
         </p>
         <div className="mt-6.25 flex items-center gap-6.75">
-          <Button text='Start for free' />
-          <Link className="text-xs font-bold text-[#354036]" to="/how-it-works">
+          <Button text="Start for free" />
+          <Link className="text-xs font-bold text-[#354036" to="/how-it-works">
             See how it works <span className="ml-1.75">→</span>
           </Link>
         </div>
