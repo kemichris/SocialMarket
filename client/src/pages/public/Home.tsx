@@ -1,5 +1,6 @@
 import { Hero } from "../../components/Home/Hero";
-import { PublicPage } from "../PublicPage";
+import { Services } from "../../components/Home/Services";
+
 
 
 export function Home() {
@@ -7,7 +8,7 @@ export function Home() {
         <>
             <title>Numly Virtual | Home</title>
             <Hero />
-            <PublicPage />
+            <Services />
             
         </>
     )

@@ -9,7 +9,7 @@
   --color-background: #fff;
   --color-ink: #202820;
   --color-muted: #737a73;
-  --color-border: #374151;
+  --color-border: #e4e4e7;
   --color-hover: #344d39
 }
 
@@ -37,7 +37,6 @@
 
   h2 {
     font-size: 2.5rem;
-    text-align: center;
   }
 
   p {
