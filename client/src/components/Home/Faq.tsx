@@ -7,29 +7,39 @@ interface FAQItem {
 
 const faqData: FAQItem[] = [
   {
-    question: "What is a virtual number?",
+    question: "Is this legal to use?",
     answer:
-      "A virtual number is a phone number that allows you to receive SMS messages online without needing a physical SIM card.",
+      "Yes. Virtual numbers exist for the same reason temporary email does — to protect your real number from spam, scams, and data leaks when you sign up for things online. We block any requests that look abusive, and we share allocation logs with law enforcement when properly compelled.",
   },
   {
-    question: "How do I purchase a virtual number?",
+    question: "How long can i use one number?",
     answer:
-      "Simply select a service, choose your preferred country, and click Rent Now. Your number will be assigned to you instantly.",
+      "Each number is reserved for about 20 minutes — plenty of time to paste it into the signup, wait for the SMS, and finish registering. If no code arrives within the window, the rental is automatically refunded to your wallet",
   },
   {
-    question: "How long can I use a rented number?",
+    question: "Will the same number work twice?",
     answer:
-      "The duration depends on the rental option you select. You can view the available duration before completing your purchase.",
+      "No, each number is one-use only for that service. That's by design: it protects you from someone else later receiving a code meant for your account. Need to verify the same service again? Rent another fresh number, there's always live stock.",
   },
   {
-    question: "How do I receive SMS messages?",
+    question: "Does it work for Whatsapp, Telegram, Google?",
     answer:
-      "Once your number is assigned, incoming SMS messages will appear directly in your dashboard.",
+      "Yes — those are three of our most popular services. We have inventory across 200+ apps and websites. If a service ever blocks a particular number (rare), our system automatically falls over to the next in-stock number.",
   },
   {
-    question: "Can I get a refund if I do not receive a code?",
+    question: "What if no SMS arrives?",
     answer:
-      "If a rental fails to receive a verification message within the supported period, the applicable refund policy will apply.",
+      "Cancel the rental before the timer runs out and your wallet is refunded automatically. We follow a simple rule: no code, no charge. The refund is instant, you can immediately try a different number or country.",
+  },
+  {
+    question: "How do i pay?",
+    answer:
+      "You top up your wallet in Naira via Korapay (card, bank transfer, USSD) or in crypto via Cryptomus (USDT, BTC, BNB, and others). Once funded, every rental debits the wallet, no per-transaction card fees, no failed payment retries.",
+  },
+  {
+    question: "Need bulk or large volumes?",
+    answer:
+      "Get in touch via the contact page. We work with high-volume customers on dedicated pricing, reserved inventory, and a direct support line. The reseller API also supports unlimited concurrent rentals out of the box.",
   },
 ];
 
