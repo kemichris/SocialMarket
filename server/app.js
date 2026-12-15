@@ -1,6 +1,9 @@
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet';
+import routes from './routes/index.routes.js';
+import errorHandler from './middlewares/errorHandler.js';
+import notFound from './middlewares/notFound.js';
 
 const app = express();
 

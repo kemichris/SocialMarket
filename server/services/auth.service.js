@@ -1,0 +1,320 @@
+import { User, Role } from '../prisma/model.js';
+import { hashPassword, comparePassword } from '../utils/password.utils.js';
+import generateCode from '../utils/generateCode.utils.js';
+import {
+  sendVerificationEmail,
+  sendPasswordResetMail,
+} from './email.service.js';
+import ApiError from '../utils/apiError.utils.js';
+import {
+  generateAccessToken,
+  generateResetToken,
+  verifyResetToken,
+} from '../utils/jwt.utils.js';
+
+// Register
+export const register = async (userData) => {
+  const { username, email, phone, password } = userData;
+
+  const [existingEmail, existingUsername] = await Promise.all([
+    User.where({ email }).first(),
+    User.where({ username }).first(),
+  ]);
+
+  if (existingEmail) {
+    throw new ApiError(409, 'Email already exists.');
+  }
+
+  if (existingUsername) {
+    throw new ApiError(409, 'User name already exists.');
+  }
+
+  const userRole = await Role.where({ name: 'user' }).first();
+
+  if (!userRole) {
+    throw new ApiError(500, 'Default user role not found.');
+  }
+
+  const hashedPassword = await hashPassword(password);
+
+  const verificationCode = generateCode();
+
+  const user = await User.create({
+    username,
+    email,
+    password: hashedPassword,
+    roleId: userRole.id,
+    emailVerificationCode: verificationCode,
+    emailVerificationExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
+    emailVerificationLastSent: new Date(),
+  });
+
+  sendVerificationEmail({
+    email: user.email,
+    firstName: user.firstName,
+    verificationCode,
+  }).catch((error) => {
+    console.error('Failed to send verification email:', error);
+  });
+
+  return {
+    id: user.id,
+    username: user.firstName,
+    email: user.email,
+  };
+};
+
+// Login
+export const login = async (userData) => {
+  const { email, password } = userData;
+
+  const user = await User.where({ email }).include('role').first();
+
+  if (!user) {
+    throw new ApiError(401, 'Invalid email or password');
+  }
+
+  const isPasswordValid = await comparePassword(password, user.password);
+
+  if (!isPasswordValid) {
+    throw new ApiError(401, 'Invalid email or password');
+  }
+
+  if (!user.emailVerified) {
+    try {
+      await resendVerificationCode(user.email);
+    } catch (error) {
+      if (error.statusCode !== 429) {
+        throw error;
+      }
+    }
+
+    throw new ApiError(403, 'Email verification required.');
+  }
+
+  const accessToken = generateAccessToken({
+    id: user.id,
+    role: user.role.name,
+  });
+
+  return {
+    accessToken,
+    user: {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role.name,
+    },
+  };
+};
+
+export const verifyEmail = async (emailData) => {
+  const { email, verificationCode } = emailData;
+
+  if (!email || !verificationCode) {
+    throw new ApiError(400, 'Email and verification code are required');
+  }
+
+  const user = await User.where({ email }).first();
+
+  if (!user) {
+    throw new ApiError(404, 'User not found');
+  }
+
+  if (user.emailVerified) {
+    throw new ApiError(400, 'Email is already verified');
+  }
+
+  // Check expiry
+  if (
+    !user.emailVerificationExpiresAt ||
+    new Date(user.emailVerificationExpiresAt).getTime() < Date.now()
+  ) {
+    throw new ApiError(400, 'Verification code has expired');
+  }
+
+  // Check code match
+  if (user.emailVerificationCode !== verificationCode) {
+    throw new ApiError(400, 'Invalid verification code');
+  }
+
+  // Verify email
+  await User.where({ email }).update({
+    emailVerified: true,
+    emailVerificationCode: null,
+    emailVerificationExpiresAt: null,
+  });
+};
+
+// RESEND EMAIL VERIFICATION CODE
+export const resendVerificationCode = async (email) => {
+  if (!email) {
+    throw new ApiError(400, 'Email is required');
+  }
+
+  const user = await User.where({ email }).first();
+
+  if (!user) {
+    throw new ApiError(404, 'User not found');
+  }
+
+  if (user.emailVerified) {
+    throw new ApiError(400, 'Email is already verified');
+  }
+
+  // Prevent spam requests
+  if (user.emailVerificationLastSent) {
+    const secondsSinceLastRequest =
+      (Date.now() - new Date(user.emailVerificationLastSent).getTime()) / 1000;
+
+    if (secondsSinceLastRequest < 60) {
+      const remaining = Math.ceil(60 - secondsSinceLastRequest);
+
+      throw new ApiError(
+        429,
+        `Please wait ${remaining} seconds before requesting another code`,
+      );
+    }
+  }
+
+  const verificationCode = generateCode();
+
+  await User.where({ id: user.id }).update({
+    emailVerificationCode: verificationCode,
+    emailVerificationExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
+    emailVerificationLastSent: new Date(),
+  });
+
+  await sendVerificationEmail({
+    email: user.email,
+    firstName: user.firstName,
+    verificationCode,
+  });
+};
+
+// Forgot password
+export const forgotPassword = async (email) => {
+  if (!email) {
+    throw new ApiError(400, 'Email is required.');
+  }
+
+  const user = await User.where({ email }).first();
+
+  if (!user) {
+    return;
+  }
+
+  if (!user.emailVerified) {
+    throw new ApiError(
+      403,
+      'Please verify your email before resetting your password.',
+    );
+  }
+
+  if (user.passwordResetLastSent) {
+    const elapsed = Date.now() - new Date(user.passwordResetLastSent).getTime();
+
+    if (elapsed < 60 * 1000) {
+      throw new ApiError(
+        429,
+        'Please wait before requesting another reset code.',
+      );
+    }
+  }
+
+  const resetCode = generateCode();
+
+  await User.where({ id: user.id }).update({
+    passwordResetCode: resetCode,
+    passwordResetExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
+    passwordResetLastSent: new Date(),
+  });
+
+  const fullName = `${user.firstName} ${user.lastName}`;
+
+  await sendPasswordResetMail(user.email, fullName, resetCode);
+};
+
+// Verify reset code
+export const verifyResetCode = async (email, code) => {
+  if (!email || !code) {
+    throw new ApiError(400, 'Email and verification code are required.');
+  }
+
+  const user = await User.where({ email }).first();
+
+  if (
+    !user ||
+    !user.passwordResetCode ||
+    !user.passwordResetExpiresAt ||
+    Date.now() > new Date(user.passwordResetExpiresAt).getTime() ||
+    user.passwordResetCode !== code
+  ) {
+    throw new ApiError(400, 'Invalid or expired verification code.');
+  }
+
+  // Generate a reset token and its unique identifier.
+  const { token, jti } = generateResetToken({
+    id: user.id,
+  });
+
+  // Consume the email code and store the active reset token ID.
+  await User.where({ id: user.id }).update({
+    passwordResetCode: null,
+    passwordResetExpiresAt: null,
+    passwordResetTokenId: jti,
+  });
+
+  return {
+    resetToken: token,
+  };
+};
+
+// Reset password
+export const resetPassword = async (resetToken, newPassword) => {
+  if (!resetToken || !newPassword) {
+    throw new ApiError(400, 'Reset token and new password are required.');
+  }
+
+  let decoded;
+
+  try {
+    decoded = verifyResetToken(resetToken);
+  } catch {
+    throw new ApiError(401, 'Invalid or expired reset token.');
+  }
+
+  if (
+    decoded.purpose !== 'password-reset' ||
+    decoded.tokenType !== 'password-reset' ||
+    !decoded.jti
+  ) {
+    throw new ApiError(401, 'Invalid password reset token.');
+  }
+
+  const user = await User.where({ id: decoded.id }).first();
+
+  if (!user || user.passwordResetTokenId !== decoded.jti) {
+    throw new ApiError(401, 'Invalid, expired, or already-used reset token.');
+  }
+
+  const hashedPassword = await hashPassword(newPassword);
+
+  // Atomically verify and consume the token.
+  const updatedUser = await User.where({
+    id: user.id,
+    passwordResetTokenId: decoded.jti,
+  }).update({
+    password: hashedPassword,
+    passwordResetTokenId: null,
+    passwordResetCode: null,
+    passwordResetExpiresAt: null,
+    passwordResetLastSent: null,
+  }); 
+  
+  // Reject the request if the token was already consumed.
+  if (!updatedUser) {
+    throw new ApiError(401, 'Invalid, expired, or already-used reset token.');
+  }
+  return true;
+};
