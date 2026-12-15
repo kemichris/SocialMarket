@@ -1,0 +1,35 @@
+// use prisma-8
+
+model Role {
+    id          String   @id @onCreate(uuid())
+    name        String   @unique
+    description String
+
+    createdAt   DateTime @default(now())
+    updatedAt   temporal.UpdatedAt
+
+    users       User[]
+}
+
+model User {
+    id        String   @id @onCreate(uuid())
+    email     String   @unique
+    username  String   @unique
+    password  String
+
+    emailVerified              Boolean @default(false)
+    emailVerificationCode      String?
+    emailVerificationExpiresAt TimestamptzString?
+    emailVerificationLastSent  TimestamptzString?
+
+    passwordResetCode          String?
+    passwordResetTokenId       String?
+    passwordResetExpiresAt     TimestamptzString?
+    passwordResetLastSent      TimestamptzString?
+
+    createdAt DateTime @default(now())
+    updatedAt temporal.UpdatedAt
+
+    roleId String
+    role   Role @relation(fields: [roleId], references: [id])
+}
