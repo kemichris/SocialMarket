@@ -4,9 +4,17 @@ import { FaEnvelope, FaKey } from "react-icons/fa6";
 import loginImg from "../../assets/loginImg.png";
 import Logo from "../../assets/NumlyVirtual-logo.png"
 
+interface LoginFormProps {
+  formData: {
+    email: string;
+    password: string;
+  };
+  handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleSubmit: (e: React.SubmitEvent<HTMLFormElement>) => void;
+  loading: boolean;
+}
 
-
-export function LoginForm({ formData, handleChange, handleSubmit, loading }) {
+export function LoginForm({ formData, handleChange, handleSubmit, loading } : LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
