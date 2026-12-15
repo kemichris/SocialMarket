@@ -2,7 +2,7 @@ import {ApiExample} from "./ApiExample";
 
 export function Developers() {
   return (
-    <section className="bg-bg-dark py-20 px-8 md:px-18 flex flex-col md:flex-row items-start gap-16">
+    <section className="bg-bg-dark py-20 px-8 md:px-18 flex flex-col md:flex-row items-start gap-14 justify-between">
       <div>
         <p className="uppercase text-sm font-bold text-green tracking-wider">
           For developers
