@@ -5,6 +5,7 @@ import { WhyUs } from "../../components/Home/WhyUs";
 import { Developers } from "../../components/Home/Developers";
 import { Faq } from "../../components/Home/Faq";
 import { Payment } from "../../components/Home/Payment";
+import { CTA } from "../../components/Home/CTA";
 
 
 export function Home() {
@@ -18,6 +19,7 @@ export function Home() {
             <Developers />
             <Faq />
             <Payment />
+            <CTA />
             
         </>
     )

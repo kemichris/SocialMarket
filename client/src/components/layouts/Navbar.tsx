@@ -45,7 +45,7 @@ export function Navbar() {
             Login
           </Link>
 
-          <Button text="Get Started" />
+          <Button text="Get Started" to="/register" />
         </div>
 
         {/* Mobile Menu Button */}

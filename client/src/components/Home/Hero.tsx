@@ -21,8 +21,8 @@ export function Hero() {
           phone numbers and messaging tools built for the way you work.
         </p>
         <div className="mt-6.25 flex items-center gap-6.75">
-          <Button text="Start for free" />
-          <Link className="text-xs font-bold text-[#354036" to="/how-it-works">
+          <Button text="Start for free" to="/register" />
+          <Link className="text-xs font-bold " to="/how-it-works">
             See how it works <span className="ml-1.75">→</span>
           </Link>
         </div>
