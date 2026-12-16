@@ -1,12 +1,12 @@
 import { PublicLayout } from "../pages/layouts/PublicLayout";
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { Home } from "../pages/public/Home";
-import { SignInPage } from "../pages/SignInPage";
+import { Login } from "../pages/public/Login";
 
 export const publicRoutes = [
     {
         path: '/login',
-        element: <SignInPage />,
+        element: <Login />,
     },
     // {
     //     path: '/register',

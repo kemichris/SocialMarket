@@ -1,14 +1,15 @@
-import api from "../utils/axios";
+import api from '../utils/axios';
 
-export const register = async (formData) => {
-  const { data } = await api.post("/auth/register", formData);
-  return data;
+export const register = async (formData: Record<string, unknown>) => {
+    const { data } = await api.post('/auth/register', formData);
+    return data;
 };
 
-export const login = async (formData) => {
-  const { data } = await api.post("/auth/login", formData);
-  return data;
+export const login = async (formData: Record<string, unknown>) => {
+    const { data } = await api.post('/auth/login', formData);
+    return data;
 };
+
 
 // export const logout = () => {
 //   localStorage.removeItem("token");
