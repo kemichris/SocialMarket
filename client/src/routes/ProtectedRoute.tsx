@@ -19,7 +19,7 @@ export function ProtectedRoute({
     return <Navigate to="/login" replace />;
   }
 
-  const normalizedRole = role === "customer" ? "user" : role;
+  const normalizedRole = role === "user" ? "user" : role;
   if (
     allowedRoles.length > 0 &&
     (!normalizedRole || !allowedRoles.includes(normalizedRole))
