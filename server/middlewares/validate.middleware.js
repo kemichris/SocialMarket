@@ -5,17 +5,27 @@ import ApiError from "../utils/apiError.utils.js";
 //         const result = schema.safeParse(req.body);
 
 //         if (!result.success) {
-//             console.log(result.error.issues);
+//             const errors = {};
+
+//             for (const issue of result.error.issues) {
+//                 const field = issue.path.length > 0
+//                     ? issue.path.join('.')
+//                     : '_errors';
+
+//                 if (!errors[field]) {
+//                     errors[field] = [];
+//                 }
+
+//                 errors[field].push(issue.message);
+//             }
+
 //             return next(
 //                 new ApiError(
 //                     400,
 //                     'Validation failed.',
-//                     result.error.flatten().fieldErrors
+//                     errors
 //                 )
-                
 //             );
-
-            
 //         }
 
 //         req.validatedData = result.data;
@@ -26,9 +36,10 @@ import ApiError from "../utils/apiError.utils.js";
 
 
 
-export const validate = (schema) => {
+
+export const validate = (schema, source = 'body') => {
     return (req, res, next) => {
-        const result = schema.safeParse(req.body);
+        const result = schema.safeParse(req[source]);
 
         if (!result.success) {
             const errors = {};
@@ -46,11 +57,7 @@ export const validate = (schema) => {
             }
 
             return next(
-                new ApiError(
-                    400,
-                    'Validation failed.',
-                    errors
-                )
+                new ApiError(400, 'Validation failed.', errors)
             );
         }
 

@@ -108,6 +108,18 @@ export const login = async (userData) => {
   };
 };
 
+// Check email verification status
+export const getEmailVerificationStatus = async (email) => {
+
+  const user = await User.where({ email }).first();
+
+ if (!user) {
+    throw new ApiError(404, 'User not found');
+  }
+
+  return user.emailVerified
+};
+
 export const verifyEmail = async (emailData) => {
   const { email, verificationCode } = emailData;
 

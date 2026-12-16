@@ -31,6 +31,22 @@ export const login = async (req, res, next) => {
   }
 };
 
+export const getEmailVerificationStatus = async (req, res, next) => {
+  try {
+    const { email } = req.validatedData;
+    await authServices.getEmailVerificationStatus(email)
+
+    res.status(200).json({
+      success: true,
+      data: {
+        emailVerified
+      }
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 export const verifyEmail = async (req, res, next) => {
   try {
     const emailData = req.validatedData; // Use validated data from middleware
