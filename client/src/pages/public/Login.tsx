@@ -1,3 +1,4 @@
+import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -46,10 +47,13 @@ export function Login() {
 
       toast.success("Login successful!");
       navigate("/dashboard");
-
-    } catch (error: any) {
-      const message = error.response?.data?.message;
-      toast.error(message || "Login failed. Please try again.");
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        const message = error.response?.data?.message;
+        toast.error(message || "Login failed. Please try again.");
+      } else {
+        toast.error("Something went wrong. Please try again.");
+      }
     } finally {
       setLoading(false);
     }

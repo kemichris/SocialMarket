@@ -11,10 +11,10 @@ export const login = async (formData: Record<string, unknown>) => {
 };
 
 
-// export const logout = () => {
-//   localStorage.removeItem("token");
-//   localStorage.removeItem("role");
-// };
+export const logout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+};
 
 // export const verifyEmail = async (emailData) => {
 //   const { data } = await api.post("/auth/verify-email", emailData);

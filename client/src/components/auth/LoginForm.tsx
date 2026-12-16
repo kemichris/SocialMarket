@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { FaEnvelope, FaKey } from "react-icons/fa6";
+import { Link } from "react-router-dom";
+import { FaEnvelope, FaKey, FaEye } from "react-icons/fa6";
+import { FaEyeSlash } from "react-icons/fa";
+
 
 import loginImg from "../../assets/loginImg.png";
 import Logo from "../../assets/NumlyVirtual-logo.png"
@@ -8,6 +11,7 @@ interface LoginFormProps {
   formData: {
     email: string;
     password: string;
+    keepSignedIn: boolean;
   };
   handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handleSubmit: (e: React.SubmitEvent<HTMLFormElement>) => void;
@@ -21,11 +25,11 @@ export function LoginForm({ formData, handleChange, handleSubmit, loading } : Lo
     <div className="min-h-screen bg-white">
       <div className="flex min-h-screen flex-col lg:flex-row">
         {/* Image */}
-        <div className="order-1 h-70 w-full lg:order-2 lg:h-screen lg:w-1/2">
+        <div className="order-1 h-70 w-full lg:order-2 lg:h-screen lg:w-1/2 bg-[#EAF9EC]">
           <img
             src={loginImg}
-            alt="shipping"
-            className="h-full w-full object-cover"
+            alt="numly"
+            className="h-full w-full object-contain"
           />
         </div>
 
@@ -33,7 +37,7 @@ export function LoginForm({ formData, handleChange, handleSubmit, loading } : Lo
         <div className="order-2 flex w-full items-center justify-center px-6 py-10 sm:px-10 lg:order-1 lg:w-1/2 lg:px-12">
           <div className="w-full max-w-170">
             {/* Logo */}
-            <div className="mb-10 flex justify-center">
+            <div className="mb-4 flex justify-center">
               <img
                 src={Logo}
                 alt="Swift Trans Global"
@@ -42,12 +46,9 @@ export function LoginForm({ formData, handleChange, handleSubmit, loading } : Lo
             </div>
 
             {/* Heading */}
-            <div className="mb-10 text-center">
-              <h1 className="text-2xl font-semibold text-[#172033] ">
-                Welcome to Swift Trans Global
-              </h1>
+            <div className="mb-4 text-center">
 
-              <p className="mt-4 text-[#172033]">
+              <p className=" text-muted">
                 Log in to your account and start your adventure.
               </p>
             </div>
@@ -57,7 +58,7 @@ export function LoginForm({ formData, handleChange, handleSubmit, loading } : Lo
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-2 block text-base font-semibold text-[#172033]"
+                  className="mb-2 block text-base font-semibold"
                 >
                   Email <span className="text-red-500">*</span>
                 </label>
@@ -67,12 +68,12 @@ export function LoginForm({ formData, handleChange, handleSubmit, loading } : Lo
 
                   <input
                     id="email"
-                    type="text"
+                    type="email"
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="Enter Email"
-                    className="h-10 w-full rounded-lg border border-[#d6dce5] bg-[#e9f0fc] pl-16 pr-5 text-base text-[#172033] outline-none transition focus:border-[#0184C7] focus:ring-2 focus:ring-[#0184C7]/20"
+                    className="h-10 w-full rounded-lg border border-border bg-[#e9f0fc] pl-16 pr-5 text-base text-muted outline-none transition focus:border-[#0184C7] focus:ring-2 focus:ring-[#0184C7]/20"
                   />
                 </div>
               </div>
@@ -96,7 +97,7 @@ export function LoginForm({ formData, handleChange, handleSubmit, loading } : Lo
                     placeholder="Enter password"
                     value={formData.password}
                     onChange={handleChange}
-                    className="h-10 w-full rounded-lg border border-[#d6dce5] bg-[#e9f0fc] pl-16 pr-16 text-base text-[#172033] outline-none transition focus:border-[#0184C7] focus:ring-2 focus:ring-[#0184C7]/20"
+                    className="h-10 w-full rounded-lg border border-border bg-[#e9f0fc] pl-16 pr-16 text-base text-muted outline-none transition focus:border-[#0184C7] focus:ring-2 focus:ring-[#0184C7]/20"
                   />
 
                   <button
@@ -104,7 +105,7 @@ export function LoginForm({ formData, handleChange, handleSubmit, loading } : Lo
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-5 top-1/2 -translate-y-1/2 text-sm font-medium text-[#172033]"
                   >
-                    {showPassword ? "Hide" : "Show"}
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
                   </button>
                 </div>
               </div>
@@ -114,9 +115,10 @@ export function LoginForm({ formData, handleChange, handleSubmit, loading } : Lo
                 <label className="flex cursor-pointer items-center gap-3">
                   <input
                     type="checkbox"
+                    name="keepSignedIn"
                     checked={formData.keepSignedIn}
                     onChange={handleChange}
-                    className="h-3 w-3 rounded border-gray-300"
+                    className="h-3 w-3 rounded border-gray-300 accent-indigo-600"
                   />
 
                   <span className="text-sm font-medium text-[#172033]">
@@ -124,20 +126,20 @@ export function LoginForm({ formData, handleChange, handleSubmit, loading } : Lo
                   </span>
                 </label>
 
-                <button
-                  type="button"
+                <Link
+                  to='/forgot-password'
                   className="text-sm font-medium text-[#3f4d61] hover:text-[#0184C7]"
 
                 >
                   Forgot your password?
-                </button>
+                </Link>
               </div>
 
               {/* Enter */}
               <button
                 type="submit"
                  disabled={loading}
-                className=" w-full py-2 rounded-xl bg-linear-to-r from-primary-dark to-primary-light text-base font-bold text-white shadow-sm transition hover:opacity-90"
+                className=" w-full py-3 rounded-md px-4 text-sm font-bold transition hover:-translate-y-px bg-black hover:bg-hover text-white"
               >
                 {loading ? 'Signing In...' : 'Sign In'}
               </button>
@@ -146,16 +148,13 @@ export function LoginForm({ formData, handleChange, handleSubmit, loading } : Lo
             {/* Sign up */}
             <p className="mt-8 text-center text-base text-[#536174]">
               Don't have an account?
-              <button
-                type="button"
+              <Link
+                to='/register'
                 className="ml-3 font-bold text-[#3f4d61] hover:text-[#0184C7]"
               >
                 Sign up
-              </button>
+              </Link>
             </p>
-
-            {/* Bottom line */}
-            <div className="mt-14 border-t border-gray-300" />
           </div>
         </div>
       </div>
