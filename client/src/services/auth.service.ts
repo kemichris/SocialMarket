@@ -1,41 +1,69 @@
-import api from '../utils/axios';
+import api from "../utils/axios";
 
 export const register = async (formData: Record<string, unknown>) => {
-    const { data } = await api.post('/auth/register', formData);
-    return data;
+  const { data } = await api.post("/auth/register", formData);
+  return data;
 };
 
 export const login = async (formData: Record<string, unknown>) => {
-    const { data } = await api.post('/auth/login', formData);
-    return data;
+  const { data } = await api.post("/auth/login", formData);
+  return data;
 };
-
 
 export const logout = () => {
   localStorage.removeItem("token");
   localStorage.removeItem("role");
 };
 
-// export const verifyEmail = async (emailData) => {
-//   const { data } = await api.post("/auth/verify-email", emailData);
-//   return data;
-// };
+interface VerifyEmailData {
+  email: string;
+  verificationCode: string;
+}
 
-// export const resendVerificationCode = async (email) => {
-//   const { data } = await api.post("/auth/resend-verification-code", {
-//     email,
-//   });
+interface AuthServiceResponse {
+  success: boolean;
+  message: string;
+}
 
-//   return data;
-// };
+interface EmailVerificationStatusResponse {
+  success: boolean;
+  data: {
+    emailVerified: boolean;
+  };
+}
 
-// export const getEmailVerificationStatus = async (email) => {
-//   const { data } = await api.get("/auth/email-verification-status", {
-//     params: { email },
-//   });
+export const verifyEmail = async (
+  emailData: VerifyEmailData,
+): Promise<AuthServiceResponse> => {
+  const { data } = await api.post<AuthServiceResponse>(
+    "/auth/verify-email",
+    emailData,
+  );
 
-//   return data;
-// };
+  return data;
+};
+
+export const resendVerificationCode = async (
+  email: string,
+): Promise<AuthServiceResponse> => {
+  const { data } = await api.post<AuthServiceResponse>(
+    "/auth/resend-verification-code",
+    { email },
+  );
+
+  return data;
+};
+
+export const getEmailVerificationStatus = async (
+  email: string,
+): Promise<EmailVerificationStatusResponse> => {
+  const { data } = await api.get<EmailVerificationStatusResponse>(
+    "/auth/email-verification-status",
+    { params: { email } },
+  );
+
+  return data;
+};
 
 // export const forgotPassword = async (email) => {
 //   const { data } = await api.post("/auth/forgot-password", { email });

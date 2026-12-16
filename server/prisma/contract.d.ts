@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'29f8001a3a010cfa0db1adbc136d65bc40e757876d0720efaddacb5f3ed87cbc'>;
+  StorageHashBase<'e5e363dfd25738f770e2dbd973e2b450032be0792baa5686c0c3369d62a91577'>;
 export type ExecutionHash =
   ExecutionHashBase<'fdb2d02d7e508efe30c8124da1d47b2372e4c3e788c4b14aaaa5c10a9dd0a324'>;
 export type ProfileHash =
@@ -501,7 +501,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['email'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['email'] },
+                { readonly columns: readonly ['username'] },
+              ];
               indexes: readonly [
                 {
                   readonly name: 'User_roleId_idx_ffccc9a4';
