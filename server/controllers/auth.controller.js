@@ -1,0 +1,110 @@
+import * as authServices from '../services/auth.service.js';
+
+// Register
+export const register = async (req, res, next) => {
+  try {
+    const userData = req.validatedData; // Use validated data from middleware
+    const registered = await authServices.register(userData);
+
+    return res.status(201).json({
+      success: true,
+      message: 'Registration successfull',
+      data: registered,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Login
+export const login = async (req, res, next) => {
+  try {
+    const userData = req.validatedData; // Use validated data from middleware
+    const user = await authServices.login(userData);
+    return res.status(200).json({
+      success: true,
+      message: 'Login successful',
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const verifyEmail = async (req, res, next) => {
+  try {
+    const emailData = req.validatedData; // Use validated data from middleware
+    await authServices.verifyEmail(emailData);
+
+    res.status(200).json({
+      success: true,
+      message: 'Email verified successfully.',
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Resend verification code
+export const resendVerificationCode = async (req, res, next) => {
+  try {
+    const { email } = req.validatedData; // Use validated data from middleware
+    await authServices.resendVerificationCode(email);
+
+    res.status(200).json({
+      success: true,
+      message: 'A new verification code has been sent to your email.',
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Forgot password
+export const forgotPassword = async (req, res, next) => {
+  try {
+    const { email } = req.validatedData; // Use validated data from middleware
+    await authServices.forgotPassword(email);
+
+    return res.status(200).json({
+      success: true,
+      message:
+        'If an account with that email exists, a reset code has been sent.',
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Verify reset code
+export const verifyResetCode = async (req, res, next) => {
+  try {
+    const { email, code } = req.validatedData; // Use validated data from middleware
+
+    const result = await authServices.verifyResetCode(email, code);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Verification successful.',
+      resetToken: result.resetToken,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Reset password
+export const resetPassword = async (req, res, next) => {
+  try {
+    const { resetToken, newPassword } = req.validatedData; // Use validated data from middleware
+
+    await authServices.resetPassword(resetToken, newPassword);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Password reset successful.',
+    });
+  } catch (error) {
+    next(error);
+  }
+};
