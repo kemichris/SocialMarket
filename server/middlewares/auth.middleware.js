@@ -5,22 +5,23 @@ import { verifyAccessToken } from "../utils/jwt.utils.js";
 // Authentication middleware
 export const protect = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
+    // Read the access token from the HttpOnly cookie.
+    const token = req.cookies.accessToken;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      throw new ApiError(401, "Not authorized, no token.");
+    if (!token) {
+      throw new ApiError(401, "Not authorized, no access token.");
     }
-
-    const token = authHeader.split(" ")[1];
 
     let decoded;
 
+    // Verify the JWT signature, expiration and token type.
     try {
       decoded = verifyAccessToken(token);
     } catch {
       throw new ApiError(401, "Invalid or expired access token.");
     }
 
+    // Find the user associated with the token.
     const user = await db.orm.public.User.where({
       id: decoded.id,
     })
@@ -35,6 +36,7 @@ export const protect = async (req, res, next) => {
       throw new ApiError(403, "User role is not assigned.");
     }
 
+    // Make the authenticated user available to subsequent middleware/controllers.
     req.user = user;
 
     next();

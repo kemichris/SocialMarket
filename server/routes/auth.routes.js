@@ -10,11 +10,16 @@ router.post(
   validate(authValidators.registerSchema),
   authControllers.register,
 );
+
 router.post(
   "/login",
   validate(authValidators.loginSchema),
   authControllers.login,
 );
+
+router.post('/refresh-token', authControllers.refreshSession);
+
+router.post('/logout', authControllers.logout);
 
 router.get(
   '/email-verification-status',

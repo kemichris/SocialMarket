@@ -9,61 +9,69 @@ const api = axios.create({
   withCredentials: true,
 });
 
-// Attach token to requests
-// api.interceptors.request.use(
-//   (config: InternalAxiosRequestConfig) => {
-//     const token = localStorage.getItem("token");
+let isRefreshing = false;
 
-//     if (token) {
-//       config.headers.Authorization = `Bearer ${token}`;
-//     }
+let failedQueue: {
+  resolve: () => void;
+  reject: (error: unknown) => void;
+}[] = [];
 
-//     return config;
-//   },
-//   (error: AxiosError) => {
-//     return Promise.reject(error);
-//   },
-// );
+const processQueue = (error: unknown = null) => {
+  failedQueue.forEach((request) => {
+    if (error) {
+      request.reject(error);
+    } else {
+      request.resolve();
+    }
+  });
 
-// Handle authentication errors
-// api.interceptors.response.use(
-//   (response) => response,
-//   (error: AxiosError) => {
-//     if (
-//       error.response?.status === 401 &&
-//       !error.config?.url?.includes("/auth/login")
-//     ) {
-//       localStorage.removeItem("token");
-//       localStorage.removeItem("role");
-
-//       toast.error("Your session has expired. Please log in again.");
-
-//       setTimeout(() => {
-//         window.location.href = "/login";
-//       }, 1500);
-//     }
-
-//     return Promise.reject(error);
-//   },
-// );
+  failedQueue = [];
+};
 
 // Handle authentication errors
 api.interceptors.response.use(
   (response) => response,
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
+    const originalRequest = error.config;
+
     if (
       error.response?.status === 401 &&
-      !error.config?.url?.includes("/auth/login")
+      originalRequest &&
+      !originalRequest.url?.includes("/auth/login") &&
+      !originalRequest.url?.includes("/auth/refresh-token") &&
+      !originalRequest.url?.includes("/auth/logout") &&
+      !originalRequest.headers["X-Retry"]
     ) {
-      toast.error("Your session has expired. Please log in again.");
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({
+            resolve: () => resolve(api(originalRequest)),
+            reject,
+          });
+        });
+      }
 
-      setTimeout(() => {
+      isRefreshing = true;
+      originalRequest.headers["X-Retry"] = "true";
+
+      try {
+        await api.post("/auth/refresh-token");
+
+        processQueue();
+
+        return api(originalRequest);
+      } catch (refreshError) {
+        processQueue(refreshError);
+
+        toast.error("Your session has expired. Please log in again.");
         window.location.href = "/login";
-      }, 1500);
+
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
+      }
     }
 
     return Promise.reject(error);
   },
 );
-
-export default api;

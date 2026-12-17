@@ -59,6 +59,74 @@ export const login = async (req, res, next) => {
   }
 };
 
+// Refresh session
+export const refreshSession = async (req, res, next) => {
+    try {
+        // Read the refresh token from the HttpOnly cookie.
+        const refreshToken = req.cookies.refreshToken;
+
+        // Ask the service to validate and rotate the token.
+        const result = await authServices.refreshSession(refreshToken);
+
+        // Cookie settings must match the login cookies.
+        const cookieOptions = {
+            httpOnly: true,
+            secure: true,
+            sameSite: 'none',
+            path: '/',
+        };
+
+        // Replace the old access token.
+        res.cookie('accessToken', result.accessToken, {
+            ...cookieOptions,
+            maxAge: 15 * 60 * 1000,
+        });
+
+        // Replace the old refresh token.
+        res.cookie('refreshToken', result.refreshToken, {
+            ...cookieOptions,
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: 'Session refreshed successfully.',
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Logout
+export const logout = async (req, res, next) => {
+    try {
+        // Get the refresh token from the HttpOnly cookie.
+        const refreshToken = req.cookies.refreshToken;
+
+        // Clear both cookies from the browser.
+        // These options must match the original cookie settings.
+        const cookieOptions = {
+            httpOnly: true,
+            secure: true,
+            sameSite: 'none',
+            path: '/',
+        };
+
+        res.clearCookie('accessToken', cookieOptions);
+        res.clearCookie('refreshToken', cookieOptions);
+
+        // Revoke the refresh token in the database.
+        await authServices.logout(refreshToken);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Logout successful.',
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 export const getEmailVerificationStatus = async (req, res, next) => {
   try {
     const { email } = req.validatedData;

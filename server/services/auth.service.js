@@ -1,4 +1,5 @@
 import { User, Role, RefreshToken } from '../prisma/model.js';
+import { db } from '../prisma/db.js';
 import { hashPassword, comparePassword } from '../utils/password.utils.js';
 import generateCode from '../utils/generateCode.utils.js';
 import {
@@ -9,6 +10,7 @@ import ApiError from '../utils/apiError.utils.js';
 import {
   generateAccessToken,
   generateRefreshToken,
+  verifyRefreshToken,
   generateResetToken,
   verifyResetToken,
 } from '../utils/jwt.utils.js';
@@ -128,12 +130,128 @@ export const login = async (userData, ipAddress) => {
   };
 };
 
+// Refresh session
+export const refreshSession = async (refreshToken) => {
+    if (!refreshToken) {
+        throw new ApiError(401, 'Refresh token required.');
+    }
+
+    // Verify the refresh token's signature, expiration and token type.
+    let decoded;
+
+    try {
+        decoded = verifyRefreshToken(refreshToken);
+    } catch {
+        throw new ApiError(401, 'Invalid or expired refresh token.');
+    }
+
+    // Hash the received token to find its database record.
+    const tokenHash = hashToken(refreshToken);
+
+    // Rotate the refresh token inside a database transaction.
+    const tokens = await db.transaction(async (tx) => {
+
+        // Find the existing refresh-token record.
+        const storedToken = await tx.orm.public.RefreshToken
+            .where({ tokenHash })
+            .first();
+
+        // Reject missing, revoked, expired or mismatched tokens.
+        if (
+            !storedToken ||
+            storedToken.revokedAt ||
+            new Date(storedToken.expiresAt).getTime() <= Date.now() ||
+            storedToken.userId !== decoded.id
+        ) {
+            throw new ApiError(
+                401,
+                'Invalid, expired, or revoked refresh token.'
+            );
+        }
+
+        // Retrieve the user and their current role.
+        const user = await tx.orm.public.User
+            .where({ id: decoded.id })
+            .include('role')
+            .first();
+
+        if (!user || !user.role) {
+            throw new ApiError(401, 'User not found.');
+        }
+
+        // Generate replacement tokens.
+        const accessToken = generateAccessToken({
+            id: user.id,
+            role: user.role.name,
+        });
+
+        const newRefreshToken = generateRefreshToken({
+            id: user.id,
+        });
+
+        // Hash the replacement refresh token before storing it.
+        const newTokenHash = hashToken(newRefreshToken);
+
+        const expiresAt = new Date(
+            Date.now() + 7 * 24 * 60 * 60 * 1000
+        );
+
+        // Revoke the old token only if it hasn't already been revoked.
+        const updatedToken = await tx.orm.public.RefreshToken
+            .where({
+                id: storedToken.id,
+                revokedAt: null,
+            })
+            .update({
+                revokedAt: new Date(),
+            });
+
+        // Reject reuse if another request has already consumed the token.
+        if (!updatedToken) {
+            throw new ApiError(
+                401,
+                'Refresh token has already been used.'
+            );
+        }
+
+        // Store the replacement refresh-token hash.
+        await tx.orm.public.RefreshToken.create({
+            tokenHash: newTokenHash,
+            userId: user.id,
+            expiresAt,
+        });
+
+        // Return the new tokens after the transaction succeeds.
+        return {
+            accessToken,
+            refreshToken: newRefreshToken,
+        };
+    });
+
+    return tokens;
+};
+
+
+// Logout
+export const logout = async (refreshToken) => {
+  // If the browser has no refresh token, there is nothing to revoke.
+  if (!refreshToken) return;
+
+  // Hash the token because only its hash is stored in the database.
+  const tokenHash = hashToken(refreshToken);
+
+  // Revoke the matching refresh-token session.
+  await RefreshToken.where({ tokenHash }).update({
+    revokedAt: new Date(),
+  });
+};
+
 // Check email verification status
 export const getEmailVerificationStatus = async (email) => {
 
   const user = await User.where({ email }).first();
 
- if (!user) {
+  if (!user) {
     throw new ApiError(404, 'User not found');
   }
 
@@ -340,8 +458,8 @@ export const resetPassword = async (resetToken, newPassword) => {
     passwordResetCode: null,
     passwordResetExpiresAt: null,
     passwordResetLastSent: null,
-  }); 
-  
+  });
+
   // Reject the request if the token was already consumed.
   if (!updatedUser) {
     throw new ApiError(401, 'Invalid, expired, or already-used reset token.');
