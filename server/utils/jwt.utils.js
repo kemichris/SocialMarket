@@ -55,3 +55,27 @@ export const verifyResetToken = (token) => {
 
   return decoded;
 };
+
+
+export const generateRefreshToken = (payload) => {
+  return jwt.sign(
+    {
+      id: payload.id,
+      tokenType: 'refresh',
+    },
+    process.env.JWT_REFRESH_SECRET,
+    {
+      expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+    },
+  );
+};
+
+export const verifyRefreshToken = (token) => {
+  const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+
+  if (decoded.tokenType !== 'refresh') {
+    throw new Error('Invalid refresh token.');
+  }
+
+  return decoded;
+};

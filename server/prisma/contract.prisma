@@ -35,4 +35,18 @@ model User {
 
     roleId String
     role   Role @relation(fields: [roleId], references: [id])
+
+    refreshTokens RefreshToken[]
+}
+
+model RefreshToken {
+    id        String   @id @onCreate(uuid())
+    tokenHash String   @unique
+    expiresAt DateTime
+    revokedAt DateTime?
+
+    createdAt DateTime @default(now())
+
+    userId String
+    user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

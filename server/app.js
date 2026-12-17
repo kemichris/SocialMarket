@@ -1,6 +1,7 @@
-import express from 'express'
-import cors from 'cors'
+import express from 'express';
+import cors from 'cors';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import routes from './routes/index.routes.js';
 import errorHandler from './middlewares/errorHandler.js';
 import notFound from './middlewares/notFound.js';
@@ -8,7 +9,13 @@ import notFound from './middlewares/notFound.js';
 const app = express();
 
 app.use(helmet());
-app.use(cors());
+
+app.use(cors({
+    origin: process.env.CLIENT_URL,
+    credentials: true,
+}));
+
+app.use(cookieParser());
 app.use(express.json());
 
 app.get('/', (req, res) => {
@@ -29,7 +36,6 @@ app.get('/api/health', (req, res) => {
 app.use('/api', routes);
 
 app.use(notFound);
-
 app.use(errorHandler);
 
 export default app;

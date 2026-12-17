@@ -1,4 +1,4 @@
-import { User, Role } from '../prisma/model.js';
+import { User, Role, RefreshToken } from '../prisma/model.js';
 import { hashPassword, comparePassword } from '../utils/password.utils.js';
 import generateCode from '../utils/generateCode.utils.js';
 import {
@@ -8,9 +8,13 @@ import {
 import ApiError from '../utils/apiError.utils.js';
 import {
   generateAccessToken,
+  generateRefreshToken,
   generateResetToken,
   verifyResetToken,
 } from '../utils/jwt.utils.js';
+
+
+import { hashToken } from '../utils/token.utils.js';
 
 // Register
 export const register = async (userData) => {
@@ -92,20 +96,29 @@ export const login = async (userData, ipAddress) => {
     throw new ApiError(403, 'Email verification required.');
   }
 
-  // Update last login details
   await User.where({ id: user.id }).update({
     lastLoginAt: new Date(),
     lastLoginIp: ipAddress,
   });
-
 
   const accessToken = generateAccessToken({
     id: user.id,
     role: user.role.name,
   });
 
+  const refreshToken = generateRefreshToken({
+    id: user.id,
+  });
+
+  await RefreshToken.create({
+    tokenHash: hashToken(refreshToken),
+    userId: user.id,
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+  });
+
   return {
     accessToken,
+    refreshToken,
     user: {
       id: user.id,
       username: user.username,

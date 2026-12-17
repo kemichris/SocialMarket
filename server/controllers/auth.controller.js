@@ -19,14 +19,41 @@ export const register = async (req, res, next) => {
 // Login
 export const login = async (req, res, next) => {
   try {
+
     const ipAddress = req.ip;
-    const userData = req.validatedData; // Use validated data from middleware
-    const user = await authServices.login(userData, ipAddress);
+
+    const userData = req.validatedData;
+
+    const result = await authServices.login(userData, ipAddress);
+
+    // Shared security settings for both authentication cookies.
+    const cookieOptions = {
+      httpOnly: true, // Prevents JavaScript from reading the cookie.
+      secure: true,   // Sends the cookie only over HTTPS.
+      sameSite: 'none', // Allows cookies in cross-site requests.
+    };
+
+    // Store the short-lived access token in the browser.
+    res.cookie('accessToken', result.accessToken, {
+      ...cookieOptions,
+      maxAge: 15 * 60 * 1000, // 15 minutes, expressed in milliseconds.
+    });
+
+    // Store the longer-lived refresh token in the browser.
+    res.cookie('refreshToken', result.refreshToken, {
+      ...cookieOptions,
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds.
+    });
+
+    // Return user information without exposing either token in JSON.
     return res.status(200).json({
       success: true,
       message: 'Login successful',
-      data: user,
+      data: {
+        user: result.user,
+      },
     });
+
   } catch (error) {
     next(error);
   }
@@ -112,18 +139,18 @@ export const verifyResetCode = async (req, res, next) => {
 
 // Reset password
 export const resetPassword = async (req, res, next) => {
-    try {
-        const { newPassword } = req.validatedData;
+  try {
+    const { newPassword } = req.validatedData;
 
-        const resetToken = req.headers.authorization?.split(' ')[1];
+    const resetToken = req.headers.authorization?.split(' ')[1];
 
-        await authServices.resetPassword(resetToken, newPassword);
+    await authServices.resetPassword(resetToken, newPassword);
 
-        return res.status(200).json({
-            success: true,
-            message: 'Password reset successful.',
-        });
-    } catch (error) {
-        next(error);
-    }
+    return res.status(200).json({
+      success: true,
+      message: 'Password reset successful.',
+    });
+  } catch (error) {
+    next(error);
+  }
 };
