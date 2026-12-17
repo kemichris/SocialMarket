@@ -4,7 +4,7 @@ import ApiError from '../utils/apiError.utils.js';
 // Send OTP for email verification
 export const sendVerificationEmail = async ({
     email,
-    firstName,
+    username,
     verificationCode
 }) => {
     try {
@@ -14,7 +14,7 @@ export const sendVerificationEmail = async ({
             subject: 'Numly Verification',
             html: `
                 <div style='font-family: Arial, sans-serif;'>
-                    <h2>Hello ${firstName}</h2>
+                    <h2>Hello ${username}</h2>
 
                     <p>Your Numly verification code is:</p>
 
@@ -48,7 +48,7 @@ export const sendVerificationEmail = async ({
 // Password reset mail
 export const sendPasswordResetMail = async (
     email,
-    fullName,
+    username,
     resetCode
 ) => {
     const subject = 'Numly Password Reset Code';
@@ -63,7 +63,7 @@ export const sendPasswordResetMail = async (
         '>
 
             <p>
-                Hi ${fullName},
+                Hi ${username},
             </p>
 
             <p>

@@ -14,7 +14,7 @@ import {
 
 // Register
 export const register = async (userData) => {
-  const { username, email, phone, password } = userData;
+  const { username, email, password } = userData;
 
   const [existingEmail, existingUsername] = await Promise.all([
     User.where({ email }).first(),
@@ -51,7 +51,7 @@ export const register = async (userData) => {
 
   sendVerificationEmail({
     email: user.email,
-    firstName: user.firstName,
+    username: user.username,
     verificationCode,
   }).catch((error) => {
     console.error('Failed to send verification email:', error);
@@ -206,7 +206,7 @@ export const resendVerificationCode = async (email) => {
 
   await sendVerificationEmail({
     email: user.email,
-    firstName: user.firstName,
+    username: user.username,
     verificationCode,
   });
 };
@@ -249,9 +249,7 @@ export const forgotPassword = async (email) => {
     passwordResetLastSent: new Date(),
   });
 
-  const fullName = `${user.firstName} ${user.lastName}`;
-
-  await sendPasswordResetMail(user.email, fullName, resetCode);
+  await sendPasswordResetMail(user.email, user.username, resetCode);
 };
 
 // Verify reset code
