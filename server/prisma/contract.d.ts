@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'e5e363dfd25738f770e2dbd973e2b450032be0792baa5686c0c3369d62a91577'>;
+  StorageHashBase<'03003810193176ff197fc37e0ac323d33bebed39dc92510f2fcfe33408bae30e'>;
 export type ExecutionHash =
   ExecutionHashBase<'fdb2d02d7e508efe30c8124da1d47b2372e4c3e788c4b14aaaa5c10a9dd0a324'>;
 export type ProfileHash =
@@ -321,6 +321,8 @@ export namespace Models {
     emailVerificationLastSent: FieldOutputTypes['public']['User']['emailVerificationLastSent'];
     emailVerified: FieldOutputTypes['public']['User']['emailVerified'];
     id: FieldOutputTypes['public']['User']['id'];
+    lastLoginAt: FieldOutputTypes['public']['User']['lastLoginAt'];
+    lastLoginIp: FieldOutputTypes['public']['User']['lastLoginIp'];
     password: FieldOutputTypes['public']['User']['password'];
     passwordResetCode: FieldOutputTypes['public']['User']['passwordResetCode'];
     passwordResetExpiresAt: FieldOutputTypes['public']['User']['passwordResetExpiresAt'];
@@ -448,6 +450,19 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly lastLoginAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly lastLoginIp: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly password: {
@@ -639,6 +654,18 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly lastLoginAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly lastLoginIp: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly password: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -708,6 +735,8 @@ type ContractBase = Omit<
                 };
                 readonly emailVerified: { readonly column: 'emailVerified' };
                 readonly id: { readonly column: 'id' };
+                readonly lastLoginAt: { readonly column: 'lastLoginAt' };
+                readonly lastLoginIp: { readonly column: 'lastLoginIp' };
                 readonly password: { readonly column: 'password' };
                 readonly passwordResetCode: { readonly column: 'passwordResetCode' };
                 readonly passwordResetExpiresAt: { readonly column: 'passwordResetExpiresAt' };

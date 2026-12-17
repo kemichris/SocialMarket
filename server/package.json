@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "db:sync": "prisma contract emit && prisma db update && prisma db sign && prisma db verify"
   },
   "keywords": [],
   "author": "",

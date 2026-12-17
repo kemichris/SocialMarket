@@ -154,6 +154,23 @@
                   "kind": "scalar"
                 }
               },
+              "lastLoginAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "lastLoginIp": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "password": {
                 "nullable": false,
                 "type": {
@@ -254,6 +271,12 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "lastLoginAt": {
+                  "column": "lastLoginAt"
+                },
+                "lastLoginIp": {
+                  "column": "lastLoginIp"
                 },
                 "password": {
                   "column": "password"
@@ -394,6 +417,19 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "lastLoginAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "lastLoginIp": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "password": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -493,7 +529,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e5e363dfd25738f770e2dbd973e2b450032be0792baa5686c0c3369d62a91577"
+    "storageHash": "03003810193176ff197fc37e0ac323d33bebed39dc92510f2fcfe33408bae30e"
   },
   "execution": {
     "executionHash": "fdb2d02d7e508efe30c8124da1d47b2372e4c3e788c4b14aaaa5c10a9dd0a324",

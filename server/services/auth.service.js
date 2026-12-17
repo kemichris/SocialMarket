@@ -92,6 +92,13 @@ export const login = async (userData) => {
     throw new ApiError(403, 'Email verification required.');
   }
 
+  // Update last login details
+  await User.where({ id: user.id }).update({
+    lastLoginAt: new Date(),
+    lastLoginIp: ipAddress,
+  });
+
+
   const accessToken = generateAccessToken({
     id: user.id,
     role: user.role.name,
