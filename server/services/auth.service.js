@@ -65,7 +65,7 @@ export const register = async (userData) => {
 };
 
 // Login
-export const login = async (userData) => {
+export const login = async (userData, ipAddress) => {
   const { email, password } = userData;
 
   const user = await User.where({ email }).include('role').first();

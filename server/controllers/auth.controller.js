@@ -19,8 +19,9 @@ export const register = async (req, res, next) => {
 // Login
 export const login = async (req, res, next) => {
   try {
+    const ipAddress = req.ip;
     const userData = req.validatedData; // Use validated data from middleware
-    const user = await authServices.login(userData);
+    const user = await authServices.login(userData, ipAddress);
     return res.status(200).json({
       success: true,
       message: 'Login successful',
