@@ -18,7 +18,8 @@ router.post(
 
 router.get(
   '/email-verification-status',
-  validate(authValidators.resendVerificationCodeSchema, 'query')
+  validate(authValidators.resendVerificationCodeSchema, 'query'),
+  authControllers.getEmailVerificationStatus
 )
 
 router.post(

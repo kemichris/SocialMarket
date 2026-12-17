@@ -45,8 +45,8 @@ export const register = async (userData) => {
     password: hashedPassword,
     roleId: userRole.id,
     emailVerificationCode: verificationCode,
-    emailVerificationExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
-    emailVerificationLastSent: new Date(),
+    emailVerificationExpiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    emailVerificationLastSent: new Date().toISOString(),
   });
 
   sendVerificationEmail({
@@ -193,7 +193,7 @@ export const resendVerificationCode = async (email) => {
 
   await User.where({ id: user.id }).update({
     emailVerificationCode: verificationCode,
-    emailVerificationExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
+    emailVerificationExpiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     emailVerificationLastSent: new Date(),
   });
 

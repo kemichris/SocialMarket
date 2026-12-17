@@ -34,7 +34,7 @@ export const login = async (req, res, next) => {
 export const getEmailVerificationStatus = async (req, res, next) => {
   try {
     const { email } = req.validatedData;
-    await authServices.getEmailVerificationStatus(email)
+    const emailVerified = await authServices.getEmailVerificationStatus(email)
 
     res.status(200).json({
       success: true,

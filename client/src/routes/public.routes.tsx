@@ -3,6 +3,7 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { Home } from "../pages/public/Home";
 import { Login } from "../pages/public/Login";
 import { Register } from "../pages/public/Register";
+import { VerifyEmail } from "../pages/public/VerifyEmail";
 
 export const publicRoutes = [
     {
@@ -13,10 +14,10 @@ export const publicRoutes = [
         path: '/register',
         element: <Register />,
     },
-    // {
-    //     path: '/verify-email',
-    //     element: <VerifyEmail />,
-    // },
+    {
+        path: '/verify-email',
+        element: <VerifyEmail />,
+    },
     // {
     //     path: '/forgot-password',
     //     element: <ForgotPassword />
