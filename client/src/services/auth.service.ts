@@ -49,17 +49,18 @@ export const verifyResetCode = async (email: string, code: string) => {
 };
 
 export const resetPassword = async (
-  resetData: {
-    password: string;
-    confirmPassword: string;
-  },
+  newPassword: string,
   resetToken: string,
 ) => {
-  const { data } = await api.put("/auth/reset-password", resetData, {
-    headers: {
-      Authorization: `Bearer ${resetToken}`,
+  const { data } = await api.put(
+    "/auth/reset-password",
+    { newPassword },
+    {
+      headers: {
+        Authorization: `Bearer ${resetToken}`,
+      },
     },
-  });
+  );
 
   return data;
 };

@@ -112,16 +112,18 @@ export const verifyResetCode = async (req, res, next) => {
 
 // Reset password
 export const resetPassword = async (req, res, next) => {
-  try {
-    const { resetToken, newPassword } = req.validatedData; // Use validated data from middleware
+    try {
+        const { newPassword } = req.validatedData;
 
-    await authServices.resetPassword(resetToken, newPassword);
+        const resetToken = req.headers.authorization?.split(' ')[1];
 
-    return res.status(200).json({
-      success: true,
-      message: 'Password reset successful.',
-    });
-  } catch (error) {
-    next(error);
-  }
+        await authServices.resetPassword(resetToken, newPassword);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Password reset successful.',
+        });
+    } catch (error) {
+        next(error);
+    }
 };

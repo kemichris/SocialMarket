@@ -245,8 +245,8 @@ export const forgotPassword = async (email) => {
 
   await User.where({ id: user.id }).update({
     passwordResetCode: resetCode,
-    passwordResetExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
-    passwordResetLastSent: new Date(),
+    passwordResetExpiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    passwordResetLastSent: new Date().toISOString()
   });
 
   await sendPasswordResetMail(user.email, user.username, resetCode);

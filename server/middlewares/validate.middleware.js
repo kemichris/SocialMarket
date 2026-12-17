@@ -43,6 +43,7 @@ export const validate = (schema, source = 'body') => {
 
         if (!result.success) {
             const errors = {};
+            console.log('Validation issues:', result.error.issues);
 
             for (const issue of result.error.issues) {
                 const field = issue.path.length > 0

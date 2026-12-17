@@ -69,8 +69,6 @@ export const verifyResetCodeSchema = z.object({
 });
 
 export const resetPasswordSchema = z.object({
-    resetToken: z.string().trim().min(1, 'Reset token is required.'),
-
     newPassword: z
         .string()
         .min(8, 'Password must be at least 8 characters.')
