@@ -147,7 +147,7 @@ export function VerifyEmail() {
                             mt-8
                             w-full
                             rounded-lg
-                            bg-primary
+                            bg-black
                             px-4
                             py-3
                             font-semibold

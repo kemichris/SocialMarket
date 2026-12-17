@@ -15,77 +15,51 @@ export const logout = () => {
   localStorage.removeItem("role");
 };
 
-interface VerifyEmailData {
+export const verifyEmail = async (emailData: {
   email: string;
   verificationCode: string;
-}
-
-interface AuthServiceResponse {
-  success: boolean;
-  message: string;
-}
-
-interface EmailVerificationStatusResponse {
-  success: boolean;
-  data: {
-    emailVerified: boolean;
-  };
-}
-
-export const verifyEmail = async (
-  emailData: VerifyEmailData,
-): Promise<AuthServiceResponse> => {
-  const { data } = await api.post<AuthServiceResponse>(
-    "/auth/verify-email",
-    emailData,
-  );
-
+}) => {
+  const { data } = await api.post("/auth/verify-email", emailData);
   return data;
 };
 
-export const resendVerificationCode = async (
-  email: string,
-): Promise<AuthServiceResponse> => {
-  const { data } = await api.post<AuthServiceResponse>(
-    "/auth/resend-verification-code",
-    { email },
-  );
-
+export const resendVerificationCode = async (email: string) => {
+  const { data } = await api.post("/auth/resend-verification-code", { email });
   return data;
 };
 
-export const getEmailVerificationStatus = async (
-  email: string,
-): Promise<EmailVerificationStatusResponse> => {
-  const { data } = await api.get<EmailVerificationStatusResponse>(
-    "/auth/email-verification-status",
-    { params: { email } },
-  );
-
+export const getEmailVerificationStatus = async (email: string) => {
+  const { data } = await api.get("/auth/email-verification-status", {
+    params: { email },
+  });
   return data;
 };
 
-// export const forgotPassword = async (email) => {
-//   const { data } = await api.post("/auth/forgot-password", { email });
+export const forgotPassword = async (email: string) => {
+  const { data } = await api.post("/auth/forgot-password", { email });
+  return data;
+};
 
-//   return data;
-// };
+export const verifyResetCode = async (email: string, code: string) => {
+  const { data } = await api.post("/auth/verify-reset-code", {
+    email,
+    code,
+  });
+  return data;
+};
 
-// export const verifyResetCode = async (email, code) => {
-//   const { data } = await api.post("/auth/verify-reset-code", {
-//     email,
-//     code,
-//   });
+export const resetPassword = async (
+  resetData: {
+    password: string;
+    confirmPassword: string;
+  },
+  resetToken: string,
+) => {
+  const { data } = await api.put("/auth/reset-password", resetData, {
+    headers: {
+      Authorization: `Bearer ${resetToken}`,
+    },
+  });
 
-//   return data;
-// };
-
-// export const resetPassword = async (resetData, resetToken) => {
-//   const { data } = await api.put("/auth/reset-password", resetData, {
-//     headers: {
-//       Authorization: `Bearer ${resetToken}`,
-//     },
-//   });
-
-//   return data;
-// };
+  return data;
+};
