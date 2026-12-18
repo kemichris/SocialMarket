@@ -15,5 +15,7 @@ const startTokenCleanupJob = () => {
         noOverlap: true,
     });
 
+    console.log('Token cleanup job scheduled successfully. Next run: 2:00 AM daily (Africa/Lagos).');
+
 }
 export default startTokenCleanupJob;
