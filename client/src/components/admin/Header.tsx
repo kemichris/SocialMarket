@@ -118,12 +118,12 @@ export function Header({ username, sidebarOpen, setSidebarOpen }: HeaderProps) {
                                 right-0
                                 top-13
                                 z-999
-                                w-72
+                                w-62
                                 overflow-hidden
                                 rounded-2xl
                                 border
-                                border-border
-                                bg-surface-2
+                                border-border-dark
+                                bg-card-dark
                                 shadow-2xl
                             "
             >
@@ -148,17 +148,17 @@ export function Header({ username, sidebarOpen, setSidebarOpen }: HeaderProps) {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-text">
+                    <p className="truncate font-semibold text-primary text-sm">
                       {username}
                     </p>
 
-                    <p className="text-sm text-text-muted">Account</p>
+                    <p className="text-xs text-muted">Account</p>
                   </div>
                 </div>
               </div>
 
               {/* Menu */}
-              <div className="border-t border-border py-2">
+              <div className="border-t border-border-dark py-2">
                 {/* Change Password */}
                 <button
                   type="button"
@@ -171,8 +171,9 @@ export function Header({ username, sidebarOpen, setSidebarOpen }: HeaderProps) {
                                         w-full
                                         items-center
                                         gap-4
+                                        text-sm
                                         px-5
-                                        py-3
+                                        py-2
                                         text-left
                                         text-text
                                         transition
@@ -187,19 +188,19 @@ export function Header({ username, sidebarOpen, setSidebarOpen }: HeaderProps) {
                                             items-center
                                             justify-center
                                             rounded-xl
-                                            bg-surface-3
-                                            text-text-muted
+                                            bg-secondary
+                                            text-muted
                                         "
                   >
                     <HiOutlineQuestionMarkCircle size={21} />
                   </span>
 
-                  <span className="font-medium">Change Password</span>
+                  <span className="font-medium text-muted">Change Password</span>
                 </button>
               </div>
 
               {/* Sign out */}
-              <div className="border-t border-border px-4 py-3">
+              <div className="border-t border-border-dark px-4 py-3">
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -210,6 +211,7 @@ export function Header({ username, sidebarOpen, setSidebarOpen }: HeaderProps) {
                                         gap-4
                                         rounded-xl
                                         px-3
+                                        text-sm
                                         py-3
                                         text-left
                                         text-red-400
@@ -228,10 +230,10 @@ export function Header({ username, sidebarOpen, setSidebarOpen }: HeaderProps) {
                                             bg-red-500/10
                                         "
                   >
-                    <HiOutlineArrowRightOnRectangle size={21} />
+                    <HiOutlineArrowRightOnRectangle size={15} />
                   </span>
 
-                  <span className="font-semibold">Sign Out</span>
+                  <span className="font-semibold">Sign out</span>
                 </button>
               </div>
             </div>
