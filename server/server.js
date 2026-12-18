@@ -2,6 +2,7 @@ import 'dotenv/config';
 import app from './app.js';
 import { db } from './prisma/db.js';
 import { seedRoles } from './seeders/seedRoles.js';
+import startTokenCleanupJob from './jobs/tokenCleanup.job.js';
 
 const PORT = process.env.PORT || 3000;
 
@@ -12,6 +13,8 @@ const startServer = async () => {
         await seedRoles();
 
         console.log('PostgreSQL connected successfully');
+
+        startTokenCleanupJob();
 
         app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);

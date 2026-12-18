@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'0906b765410c277954b3ac14948f796b87711a6ad2fa1345c02735c589bfc199'>;
+  StorageHashBase<'885d7e3396d3ec3ac8f0168c6685e70e49b00b6356d58f0dda215188a5363a62'>;
 export type ExecutionHash =
   ExecutionHashBase<'3c60183074216e77f863aa8e2b07285ea273bdaeb3497acc1c818966aef78577'>;
 export type ProfileHash =
@@ -419,6 +419,12 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['tokenHash'] }];
               indexes: readonly [
+                {
+                  readonly name: 'RefreshToken_expiresAt_idx_6b6b8c10';
+                  readonly prefix: 'RefreshToken_expiresAt_idx';
+                  readonly columns: readonly ['expiresAt'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'RefreshToken_userId_idx_a489d58a';
                   readonly prefix: 'RefreshToken_userId_idx';
