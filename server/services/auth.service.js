@@ -15,6 +15,8 @@ import {
   verifyResetToken,
 } from '../utils/jwt.utils.js';
 
+import { generateCsrfToken } from '../utils/csrf.utils.js';
+
 
 import { hashToken } from '../utils/token.utils.js';
 
@@ -229,6 +231,39 @@ export const refreshSession = async (refreshToken) => {
     });
 
     return tokens;
+};
+
+
+// Generate CSRF token for an existing session
+export const getSessionCsrfToken = async (refreshToken) => {
+    if (!refreshToken) {
+        throw new ApiError(401, 'Refresh token required.');
+    }
+
+    let decoded;
+
+    try {
+        decoded = verifyRefreshToken(refreshToken);
+    } catch {
+        throw new ApiError(401, 'Invalid or expired refresh token.');
+    }
+
+    const tokenHash = hashToken(refreshToken);
+
+    const storedToken = await db.orm.public.RefreshToken
+        .where({ tokenHash })
+        .first();
+
+    if (
+        !storedToken ||
+        storedToken.revokedAt ||
+        new Date(storedToken.expiresAt).getTime() <= Date.now() ||
+        storedToken.userId !== decoded.id
+    ) {
+        throw new ApiError(401, 'Invalid, expired, or revoked refresh token.');
+    }
+
+    return generateCsrfToken(tokenHash);
 };
 
 

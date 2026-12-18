@@ -1,4 +1,5 @@
-import api from "../utils/axios";
+
+import api, { setCsrfToken } from "../utils/axios";
 
 export const register = async (formData: Record<string, unknown>) => {
   const { data } = await api.post("/auth/register", formData);
@@ -10,9 +11,15 @@ export const login = async (formData: Record<string, unknown>) => {
   return data;
 };
 
-export const logout = () => {
-  localStorage.removeItem("token");
-  localStorage.removeItem("role");
+export const logout = async () => {
+  try {
+    const { data } = await api.post("/auth/logout");
+    return data;
+  } finally {
+    setCsrfToken(null);
+    localStorage.removeItem("role");
+    localStorage.removeItem("username");
+  }
 };
 
 export const verifyEmail = async (emailData: {

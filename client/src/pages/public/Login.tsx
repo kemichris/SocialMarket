@@ -1,3 +1,4 @@
+
 import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -5,6 +6,7 @@ import toast from "react-hot-toast";
 
 import { LoginForm } from "../../components/auth/LoginForm";
 import { login } from "../../services/auth.service";
+import { setCsrfToken } from "../../utils/axios";
 
 export function Login() {
   const navigate = useNavigate();
@@ -34,14 +36,19 @@ export function Login() {
     try {
       const res = await login(formData);
 
-      const token = res?.data?.accessToken;
+      const csrfToken = res?.data?.csrfToken;
       const role = res?.data?.user?.role;
       const username = res?.data?.user?.username;
 
-      if (!token) return;
+      if (!csrfToken) {
+        toast.error("Login failed. Invalid server response.");
+        return;
+      }
 
-      localStorage.setItem("token", token);
+      // Store CSRF token in memory.
+      setCsrfToken(csrfToken);
 
+      // Store non-sensitive user information.
       if (role) localStorage.setItem("role", role);
       if (username) localStorage.setItem("username", username);
 

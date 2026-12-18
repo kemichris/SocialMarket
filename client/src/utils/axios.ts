@@ -1,3 +1,4 @@
+
 import axios from "axios";
 import type { AxiosError } from "axios";
 
@@ -8,6 +9,24 @@ const api = axios.create({
   baseURL: config.API_BASE_URL,
   withCredentials: true,
 });
+
+// Keep the CSRF token in memory.
+let csrfToken: string | null = null;
+
+export const setCsrfToken = (token: string | null) => {
+  csrfToken = token;
+};
+
+// Restore the CSRF token when the application starts.
+export const initializeCsrfToken = async () => {
+  try {
+    const { data } = await api.post("/auth/csrf-token");
+    setCsrfToken(data.data.csrfToken);
+  } catch (error) {
+    setCsrfToken(null);
+    throw error;
+  }
+};
 
 let isRefreshing = false;
 
@@ -28,7 +47,19 @@ const processQueue = (error: unknown = null) => {
   failedQueue = [];
 };
 
-// Handle authentication errors
+// Attach CSRF token to requests that modify data.
+api.interceptors.request.use((request) => {
+  const method = request.method?.toUpperCase();
+  const safeMethods = ["GET", "HEAD", "OPTIONS"];
+
+  if (!safeMethods.includes(method || "") && csrfToken) {
+    request.headers.set("X-CSRF-Token", csrfToken);
+  }
+
+  return request;
+});
+
+// Handle authentication errors.
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -40,7 +71,8 @@ api.interceptors.response.use(
       !originalRequest.url?.includes("/auth/login") &&
       !originalRequest.url?.includes("/auth/refresh-token") &&
       !originalRequest.url?.includes("/auth/logout") &&
-      !originalRequest.headers["X-Retry"]
+      !originalRequest.url?.includes("/auth/csrf-token") &&
+      !originalRequest.headers.get("X-Retry")
     ) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
@@ -52,16 +84,20 @@ api.interceptors.response.use(
       }
 
       isRefreshing = true;
-      originalRequest.headers["X-Retry"] = "true";
+      originalRequest.headers.set("X-Retry", "true");
 
       try {
-        await api.post("/auth/refresh-token");
+        const response = await api.post("/auth/refresh-token");
+
+        // Update CSRF token before retrying requests.
+        setCsrfToken(response.data.data.csrfToken);
 
         processQueue();
 
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError);
+        setCsrfToken(null);
 
         toast.error("Your session has expired. Please log in again.");
         window.location.href = "/login";
@@ -75,3 +111,5 @@ api.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+
+export default api;
