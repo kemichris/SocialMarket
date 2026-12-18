@@ -103,7 +103,7 @@ export function Header({ username, sidebarOpen, setSidebarOpen }: HeaderProps) {
                                 rounded-full
                                 border
                                 border-muted-light
-                                bg-primary
+                                bg-transparent
                             "
             >
               <FaUser className="text-green" />

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-import Logo from "../../assets/NumlyVirtual-logo.png";
+import Logo from "../../assets/numly-logo2.png";
 
 export function Footer() {
   // const className = 'flex items-center gap-2 text-muted-light'
@@ -9,7 +9,7 @@ export function Footer() {
     <footer className=" pt-8 pb-6 px-8 border-t border-border bg-bg-dark">
       <div className="flex flex-col gap-8 md:flex-row md:justify-between pb-12 border-b border-muted">
         <div className="grid">
-          <img src={Logo} alt="Logo" className="w-36 invert" />
+          <img src={Logo} alt="Logo" className="w-36" />
           <p className="text-muted-light text-sm">
             Virtual numbers and temporary email, <br /> together in one simple
             workspace.
