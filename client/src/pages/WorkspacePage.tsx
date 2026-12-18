@@ -22,22 +22,18 @@ const messages = [
 ];
 
 export function WorkspacePage({
-  title,
   admin = false,
 }: {
-  title: string;
   admin?: boolean;
 }) {
   return (
     <div>
-      <div className="mb-6 flex items-end justify-between max-[650px]:flex-col max-[650px]:items-start max-[650px]:gap-[14px]">
+      <div className="mb-6 flex bg-black items-end justify-between max-[650px]:flex-col max-[650px]:items-start max-[650px]:gap-[14px]">
         <div>
           <div className="text-[9px] font-bold tracking-[1.6px] text-[#6c776c]">
             {admin ? "OPERATIONS" : "YOUR WORKSPACE"}
           </div>
-          <h1 className="my-[9px] mb-1.25 font-[Manrope,sans-serif] text-[25px] font-bold tracking-[-.7px] text-[#29342b]">
-            {title}
-          </h1>
+          
           <p className="text-2.75 text-[#858d85]">
             {admin
               ? "Monitor and manage your NumlyVirtual platform."

@@ -11,8 +11,21 @@
   --color-muted: #737a73;
   --color-muted-light: #9299a6;
   --color-border: #e4e4e7;
+  --color-border-dark: #30394B; 
   --color-hover: #344d39;
   --color-card: #F6F9F5;
+  --color-sidebar: #101116;;
+  --color-head: #292D35;
+  --color-card-dark: #151A25;
+  --color-orange: #FF7043;
+  --color-blue-light: #8BAAFF;
+  --color-blue-dark: #202c45;
+  --color-blue-bright: #8fb0ff;
+  --color-green-soft: #a6c27a;
+  --color-primary: #F8FAFC;
+  --color-secondary: #A5B0C5;
+  --color-hover-2: #1b2230;
+  --color-hover-text: #b4c7f5;
 }
 
 @layer base {
