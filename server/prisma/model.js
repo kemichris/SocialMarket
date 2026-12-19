@@ -4,3 +4,8 @@ export const User = db.orm.public.User;
 export const Role = db.orm.public.Role;
 export const RefreshToken = db.orm.public.RefreshToken;
 
+
+// Service catalogue
+export const Service = db.orm.public.Service;
+export const Country = db.orm.public.Country;
+export const ServiceCountry = db.orm.public.ServiceCountry;
