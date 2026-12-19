@@ -138,7 +138,7 @@ export function LoginForm({ formData, handleChange, handleSubmit, loading } : Lo
               {/* Enter */}
               <button
                 type="submit"
-                 disabled={loading}
+                disabled={loading}
                 className=" w-full py-3 rounded-md px-4 text-sm font-bold transition hover:-translate-y-px bg-black hover:bg-hover text-white"
               >
                 {loading ? 'Signing In...' : 'Sign In'}

@@ -1,5 +1,5 @@
 import { AdminLayout } from "../pages/layouts/AdminLayout";
-import { WorkspacePage } from "../pages/WorkspacePage";
+import { Dashboard } from "../pages/admin/Dashboard";
 
 export const adminRoutes = [
   {
@@ -7,7 +7,7 @@ export const adminRoutes = [
     children: [
       {
         path: "/admin",
-        element: <WorkspacePage />,
+        element: <Dashboard />,
       },
     ],
   },
