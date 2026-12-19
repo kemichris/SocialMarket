@@ -1,6 +1,8 @@
 import { FaCoins } from "react-icons/fa";
 import { Stats } from "../../components/admin/Stats";
 import { SalesProfitChart } from "../../components/admin/SalesProfitChart";
+import { OrderStatusChart } from "../../components/admin/OrderStatusChart";
+import { RecentTransactions } from "../../components/admin/RecenTransaction";
 
 export function Dashboard() {
     const statDatas = [
@@ -45,7 +47,12 @@ export function Dashboard() {
     <>
       <title>Numly Virtual | Admin</title>
       <Stats statsDatas={statDatas} />
-      <SalesProfitChart />
+      <div className="grid grid-cols-1 md:grid-cols-2 my-12 gap-8">
+        <SalesProfitChart />
+      <OrderStatusChart />
+      </div>
+      <RecentTransactions />
+      
     </>
   );
 }
