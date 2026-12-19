@@ -9,3 +9,7 @@ export const RefreshToken = db.orm.public.RefreshToken;
 export const Service = db.orm.public.Service;
 export const Country = db.orm.public.Country;
 export const ServiceCountry = db.orm.public.ServiceCountry;
+
+// Supplier
+export const Supplier = db.orm.public.Supplier;
+export const SupplierService = db.orm.public.SupplierService;
