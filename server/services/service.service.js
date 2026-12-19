@@ -8,7 +8,7 @@ export const createService = async (data) => {
         .first();
 
     if (existingService) {
-        throw new ApiError('A service with this slug already exists');
+        throw new ApiError(409, 'A service with this slug already exists');
     }
 
     const service = await Service.create({

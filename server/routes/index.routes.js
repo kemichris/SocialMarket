@@ -6,6 +6,6 @@ const router = express.Router();
 
 
 router.use('/auth', authRoutes)
-router.use('/service', serviceRoutes)
+router.use('/services', serviceRoutes)
 
 export default router;
