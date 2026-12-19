@@ -1,5 +1,94 @@
 // use prisma-8
 
+enum ServiceType {
+    VIRTUAL_NUMBER
+    TEMP_EMAIL
+}
+
+enum SupplierStatus {
+    ACTIVE
+    INACTIVE
+    MAINTENANCE
+    SUSPENDED
+}
+
+enum OrderStatus {
+    PENDING
+    PROCESSING
+    COMPLETED
+    FAILED
+    CANCELLED
+    REFUNDED
+    EXPIRED
+}
+
+enum ActivationStatus {
+    ACTIVE
+    COMPLETED
+    CANCELLED
+    EXPIRED
+    FAILED
+}
+
+enum PaymentStatus {
+    PENDING
+    SUCCESSFUL
+    FAILED
+    CANCELLED
+    REFUNDED
+}
+
+enum TransactionType {
+    DEPOSIT
+    PURCHASE
+    REFUND
+    ADJUSTMENT
+}
+
+enum TransactionStatus {
+    PENDING
+    SUCCESSFUL
+    FAILED
+    REVERSED
+}
+
+enum MarkupType {
+    FIXED
+    PERCENTAGE
+}
+
+enum RefundStatus {
+    PENDING
+    APPROVED
+    REJECTED
+    PROCESSED
+}
+
+enum WalletStatus {
+    ACTIVE
+    FROZEN
+    CLOSED
+}
+
+enum NotificationType {
+    INFO
+    SUCCESS
+    WARNING
+    ERROR
+}
+
+enum WebhookStatus {
+    PENDING
+    PROCESSING
+    PROCESSED
+    FAILED
+}
+
+// ==========================================
+// EXISTING IDENTITY MODELS
+// KEEP THESE UNCHANGED
+// ==========================================
+
 model Role {
     id          String   @id @onCreate(uuid())
     name        String   @unique
@@ -51,4 +140,517 @@ model RefreshToken {
     user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
     @@index([expiresAt])
+}
+
+// ==========================================
+// SERVICE CATALOGUE
+// ==========================================
+
+model Service {
+    id          String      @id @onCreate(uuid())
+    name        String
+    slug        String      @unique
+    type        ServiceType
+    description String?
+    icon        String?
+    isActive    Boolean     @default(true)
+
+    createdAt DateTime @default(now())
+    updatedAt temporal.UpdatedAt
+
+    countries        ServiceCountry[]
+    supplierServices SupplierService[]
+    pricingRules     PricingRule[]
+    orders           Order[]
+    virtualNumbers   VirtualNumber[]
+
+    @@index([type])
+    @@index([isActive])
+}
+
+model Country {
+    id       String  @id @onCreate(uuid())
+    name     String
+    code     String
+    isoCode  String  @unique
+    dialCode String?
+    flag     String?
+    isActive Boolean @default(true)
+
+    createdAt DateTime @default(now())
+    updatedAt temporal.UpdatedAt
+
+    services         ServiceCountry[]
+    supplierServices SupplierService[]
+    pricingRules     PricingRule[]
+    orders           Order[]
+    virtualNumbers   VirtualNumber[]
+
+    @@index([isActive])
+}
+
+model ServiceCountry {
+    id        String @id @onCreate(uuid())
+    serviceId String
+    countryId String
+
+    isActive Boolean @default(true)
+
+    service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+    country Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+
+    @@unique([serviceId, countryId])
+}
+
+// ==========================================
+// SUPPLIER MANAGEMENT
+// ==========================================
+
+model Supplier {
+    id   String @id @onCreate(uuid())
+    name String
+    slug String @unique
+
+    apiBaseUrl         String
+    apiKeyEncrypted    String?
+    apiSecretEncrypted String?
+
+    balance  Int?
+    currency String @default("USD")
+
+    status SupplierStatus @default(ACTIVE)
+
+    lastBalanceCheck DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt temporal.UpdatedAt
+
+    services    SupplierService[]
+    orders      Order[]
+    requestLogs SupplierRequestLog[]
+
+    @@index([status])
+}
+
+model SupplierService {
+    id         String @id @onCreate(uuid())
+    supplierId String
+    serviceId  String
+    countryId  String
+
+    externalServiceId String
+    supplierPrice     Int
+
+    isAvailable Boolean @default(true)
+    priority    Int     @default(1)
+
+    createdAt DateTime @default(now())
+    updatedAt temporal.UpdatedAt
+
+    supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+    service  Service  @relation(fields: [serviceId], references: [id])
+    country  Country  @relation(fields: [countryId], references: [id])
+
+    orders Order[]
+
+    @@unique([supplierId, serviceId, countryId])
+    @@index([serviceId, countryId])
+    @@index([isAvailable, priority])
+}
+
+model SupplierRequestLog {
+    id         String @id @onCreate(uuid())
+    supplierId String
+    orderId    String?
+
+    endpoint       String
+    method         String
+    requestStatus  String?
+    responseStatus Int?
+    responseBody   String?
+    errorMessage   String?
+    duration       Int?
+
+    createdAt DateTime @default(now())
+
+    supplier Supplier @relation(fields: [supplierId], references: [id])
+    order    Order?   @relation(fields: [orderId], references: [id])
+
+    @@index([supplierId])
+    @@index([orderId])
+    @@index([createdAt])
+}
+
+// ==========================================
+// PRICING MANAGEMENT
+// ==========================================
+
+model PricingRule {
+    id        String @id @onCreate(uuid())
+    serviceId String
+    countryId String
+
+    sellingPrice Int
+    markupType   MarkupType @default(FIXED)
+    markupValue  Int        @default(0)
+
+    isActive Boolean @default(true)
+
+    createdAt DateTime @default(now())
+    updatedAt temporal.UpdatedAt
+
+    service Service @relation(fields: [serviceId], references: [id])
+    country Country @relation(fields: [countryId], references: [id])
+
+    priceHistory PriceHistory[]
+
+    @@unique([serviceId, countryId])
+    @@index([isActive])
+}
+
+model PriceHistory {
+    id            String @id @onCreate(uuid())
+    pricingRuleId String
+
+    oldPrice Int
+    newPrice Int
+
+    changedBy String?
+    createdAt DateTime @default(now())
+
+    pricingRule PricingRule @relation(fields: [pricingRuleId], references: [id])
+
+    @@index([pricingRuleId])
+    @@index([changedBy])
+}
+
+// ==========================================
+// ORDERS
+// ==========================================
+
+model Order {
+    id        String @id @onCreate(uuid())
+    reference String @unique
+
+    userId            String
+    serviceId         String
+    countryId         String
+    supplierId        String?
+    supplierServiceId String?
+
+    status OrderStatus @default(PENDING)
+
+    supplierCost  Int
+    sellingPrice  Int
+    profit        Int @default(0)
+
+    currency String @default("NGN")
+
+    createdAt   DateTime @default(now())
+    updatedAt   temporal.UpdatedAt
+    completedAt DateTime?
+    cancelledAt DateTime?
+
+    service Service @relation(fields: [serviceId], references: [id])
+    country Country @relation(fields: [countryId], references: [id])
+
+    supplier Supplier? @relation(fields: [supplierId], references: [id])
+
+    supplierService SupplierService? @relation(
+        fields: [supplierServiceId],
+        references: [id]
+    )
+
+    events              OrderEvent[]
+    virtualNumber       VirtualNumber?
+    temporaryEmail      TemporaryEmail?
+    walletTransactions  WalletTransaction[]
+    refunds             Refund[]
+    supplierLogs        SupplierRequestLog[]
+
+    @@index([userId])
+    @@index([serviceId])
+    @@index([supplierId])
+    @@index([status])
+    @@index([createdAt])
+}
+
+model OrderEvent {
+    id          String @id @onCreate(uuid())
+    orderId     String
+
+    status      OrderStatus
+    description String?
+    metadata    String?
+
+    createdAt DateTime @default(now())
+
+    order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+    @@index([orderId])
+    @@index([createdAt])
+}
+
+// ==========================================
+// VIRTUAL NUMBERS
+// ==========================================
+
+model VirtualNumber {
+    id      String @id @onCreate(uuid())
+    orderId String @unique
+
+    phoneNumber          String
+    supplierActivationId String?
+
+    serviceId String
+    countryId String
+
+    status    ActivationStatus @default(ACTIVE)
+    expiresAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt temporal.UpdatedAt
+
+    order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    service Service @relation(fields: [serviceId], references: [id])
+    country Country @relation(fields: [countryId], references: [id])
+
+    messages SMSMessage[]
+
+    @@index([phoneNumber])
+    @@index([status])
+    @@index([expiresAt])
+}
+
+model SMSMessage {
+    id              String @id @onCreate(uuid())
+    virtualNumberId String
+
+    sender  String?
+    message String
+    code    String?
+
+    receivedAt DateTime @default(now())
+
+    virtualNumber VirtualNumber @relation(
+        fields: [virtualNumberId],
+        references: [id],
+        onDelete: Cascade
+    )
+
+    @@index([virtualNumberId])
+    @@index([receivedAt])
+}
+
+// ==========================================
+// TEMPORARY EMAIL
+// ==========================================
+
+model TemporaryEmail {
+    id      String @id @onCreate(uuid())
+    orderId String @unique
+
+    emailAddress      String
+    supplierMailboxId String?
+
+    status    ActivationStatus @default(ACTIVE)
+    expiresAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt temporal.UpdatedAt
+
+    order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+    messages EmailMessage[]
+
+    @@index([emailAddress])
+    @@index([status])
+    @@index([expiresAt])
+}
+
+model EmailMessage {
+    id               String @id @onCreate(uuid())
+    temporaryEmailId String
+
+    sender     String?
+    subject    String?
+    body       String
+    receivedAt DateTime @default(now())
+
+    temporaryEmail TemporaryEmail @relation(
+        fields: [temporaryEmailId],
+        references: [id],
+        onDelete: Cascade
+    )
+
+    @@index([temporaryEmailId])
+    @@index([receivedAt])
+}
+
+// ==========================================
+// WALLET MANAGEMENT
+// ==========================================
+
+model Wallet {
+    id     String @id @onCreate(uuid())
+    userId String @unique
+
+    balance  Int @default(0)
+    currency String @default("NGN")
+
+    status WalletStatus @default(ACTIVE)
+
+    createdAt DateTime @default(now())
+    updatedAt temporal.UpdatedAt
+
+    transactions WalletTransaction[]
+
+    @@index([status])
+}
+
+model WalletTransaction {
+    id       String @id @onCreate(uuid())
+    walletId String
+
+    reference String @unique
+
+    type   TransactionType
+    amount Int
+
+    balanceBefore Int
+    balanceAfter  Int
+
+    status      TransactionStatus @default(PENDING)
+    description String?
+
+    orderId   String?
+    paymentId String?
+
+    createdAt DateTime @default(now())
+
+    wallet  Wallet   @relation(fields: [walletId], references: [id])
+    order   Order?   @relation(fields: [orderId], references: [id])
+    payment Payment? @relation(fields: [paymentId], references: [id])
+
+    @@index([walletId])
+    @@index([orderId])
+    @@index([paymentId])
+    @@index([type, status])
+    @@index([createdAt])
+}
+
+model Payment {
+    id     String @id @onCreate(uuid())
+    userId String
+
+    reference         String @unique
+    provider          String
+    providerReference String?
+
+    amount   Int
+    currency String @default("NGN")
+
+    status        PaymentStatus @default(PENDING)
+    paymentMethod String?
+
+    verifiedAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt temporal.UpdatedAt
+
+    transactions WalletTransaction[]
+
+    @@unique([provider, providerReference])
+    @@index([userId])
+    @@index([status])
+    @@index([createdAt])
+}
+
+model Refund {
+    id      String @id @onCreate(uuid())
+    orderId String
+    userId  String
+
+    amount Int
+    reason String?
+
+    status RefundStatus @default(PENDING)
+
+    processedBy String?
+
+    createdAt DateTime @default(now())
+    updatedAt temporal.UpdatedAt
+
+    order Order @relation(fields: [orderId], references: [id])
+
+    @@index([orderId])
+    @@index([userId])
+    @@index([status])
+}
+
+// ==========================================
+// ADMINISTRATION AND SYSTEM MANAGEMENT
+// ==========================================
+
+model Notification {
+    id     String @id @onCreate(uuid())
+    userId String
+
+    title   String
+    message String
+
+    type   NotificationType @default(INFO)
+    isRead Boolean          @default(false)
+
+    createdAt DateTime @default(now())
+
+    @@index([userId, isRead])
+    @@index([createdAt])
+}
+
+model AuditLog {
+    id      String @id @onCreate(uuid())
+    adminId String?
+
+    action      String
+    entity      String
+    entityId    String?
+    description String?
+    metadata    String?
+    ipAddress   String?
+
+    createdAt DateTime @default(now())
+
+    @@index([adminId])
+    @@index([entity, entityId])
+    @@index([createdAt])
+}
+
+model SystemSetting {
+    id    String @id @onCreate(uuid())
+    key   String @unique
+    value String
+
+    description String?
+    updatedBy   String?
+
+    updatedAt temporal.UpdatedAt
+}
+
+model WebhookEvent {
+    id        String @id @onCreate(uuid())
+    provider  String
+    eventId   String
+    eventType String
+
+    payload String
+
+    status WebhookStatus @default(PENDING)
+
+    processedAt DateTime?
+    createdAt   DateTime @default(now())
+
+    @@unique([provider, eventId])
+    @@index([status])
+    @@index([createdAt])
 }
