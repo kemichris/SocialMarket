@@ -1,0 +1,72 @@
+
+import * as supplierServices from '../services/supplier.service.js';
+
+// Create supplier.
+export const createSupplier = async (req, res, next) => {
+    try {
+        const supplier = await supplierServices.createSupplier(
+            req.validatedData
+        );
+
+        res.status(201).json({
+            success: true,
+            message: 'Supplier created successfully.',
+            data: supplier,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Get all suppliers.
+export const getSuppliers = async (req, res, next) => {
+    try {
+        const { page, limit } = req.validatedData;
+
+        const result = await supplierServices.getSuppliers(page, limit);
+
+        res.status(200).json({
+            success: true,
+            message: 'Suppliers retrieved successfully.',
+            data: result.suppliers,
+            pagination: result.pagination,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Get supplier by ID.
+export const getSupplierById = async (req, res, next) => {
+    try {
+        const supplier = await supplierServices.getSupplierById(
+            req.params.id
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Supplier retrieved successfully.',
+            data: supplier,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Update supplier.
+export const updateSupplier = async (req, res, next) => {
+    try {
+        const supplier = await supplierServices.updateSupplier(
+            req.params.id,
+            req.validatedData
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Supplier updated successfully.',
+            data: supplier,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
