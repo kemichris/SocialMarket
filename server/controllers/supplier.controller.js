@@ -21,7 +21,8 @@ export const createSupplier = async (req, res, next) => {
 // Get all suppliers.
 export const getSuppliers = async (req, res, next) => {
     try {
-        const { page, limit } = req.validatedData;
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 10;
 
         const result = await supplierServices.getSuppliers(page, limit);
 
@@ -35,7 +36,6 @@ export const getSuppliers = async (req, res, next) => {
         next(error);
     }
 };
-
 // Get supplier by ID.
 export const getSupplierById = async (req, res, next) => {
     try {
