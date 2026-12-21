@@ -130,7 +130,7 @@ export const updateSupplier = async (id, data) => {
 
     const updatedSupplier = await Supplier
         .where({ id })
-        .updateFirst(updateData);
+        .update(updateData);
 
     if (!updatedSupplier) {
         throw new ApiError(404, 'Supplier not found.');
@@ -162,7 +162,7 @@ export const changeSupplierStatus = async (id, status) => {
 
     const updatedSupplier = await Supplier
         .where({ id })
-        .updateFirst({ status });
+        .update({ status });
 
     if (!updatedSupplier) {
         throw new ApiError(404, 'Supplier not found.');

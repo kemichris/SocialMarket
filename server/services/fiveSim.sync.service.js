@@ -74,7 +74,7 @@ const updateChangedOffers = async (Model, updates) => {
     for (const update of updates) {
         const result = await Model
             .where({ id: update.id })
-            .updateFirst({
+            .update({
                 supplierPrice: update.supplierPrice,
                 isAvailable: update.isAvailable,
             });

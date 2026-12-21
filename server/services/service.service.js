@@ -86,7 +86,7 @@ export const updateService = async (id, data) => {
 
     const updatedService = await Service
         .where({ id })
-        .updateFirst(data);
+        .update(data);
 
     return updatedService;
 };
@@ -108,7 +108,7 @@ export const deleteService = async (id) => {
 
     const deletedService = await Service
         .where({ id })
-        .updateFirst({
+        .update({
             isActive: false,
         });
 
