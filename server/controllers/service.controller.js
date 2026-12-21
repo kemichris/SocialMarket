@@ -17,11 +17,24 @@ export const createService = async (req, res, next) => {
 };
 
 // Get All Services
+
+// Get All Services
 export const getServices = async (req, res, next) => {
     try {
-        const { page, limit } = req.validatedData;
+        const { page, limit, search, type, isActive } =
+            req.validatedData;
 
-        const result = await serviceServices.getServices(page, limit);
+        const result = await serviceServices.getServices(
+            page,
+            limit,
+            {
+                search,
+                type,
+                isActive: isActive === undefined
+                    ? undefined
+                    : isActive === 'true',
+            }
+        );
 
         res.status(200).json({
             success: true,
@@ -33,6 +46,7 @@ export const getServices = async (req, res, next) => {
         next(error);
     }
 };
+
 
 // Get Service By ID
 export const getServiceById = async (req, res, next) => {

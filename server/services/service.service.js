@@ -22,26 +22,51 @@ export const createService = async (data) => {
     return service;
 };
 
-// Get Services
-export const getServices = async (page = 1, limit = 10) => {
+// Get Services with Pagination and Filters
+export const getServices = async (
+    page = 1,
+    limit = 10,
+    filters = {}
+) => {
+    const { search, type, isActive } = filters;
+
+    // Build database filters.
+    const where = {};
+
+    if (type) {
+        where.type = type;
+    }
+
+    if (isActive !== undefined) {
+        where.isActive = isActive;
+    }
+
+    // Retrieve services matching database filters.
+    let services = await Service
+        .where(where)
+        .orderBy((s) => s.createdAt.desc())
+        .all();
+
+    // Apply search across service name and slug.
+    if (search) {
+        const searchTerm = search.toLowerCase();
+        services = services.filter((service) =>
+            service.name.toLowerCase().includes(searchTerm) ||
+            service.slug.toLowerCase().includes(searchTerm)
+        );
+    }
+
+    // Calculate pagination after filtering.
+    const total = services.length;
     const offset = (page - 1) * limit;
 
-    const [services, countResult] = await Promise.all([
-        Service
-            .orderBy((s) => s.createdAt.desc())
-            .offset(offset)
-            .limit(limit)
-            .all(),
-
-        Service.aggregate((a) => ({
-            total: a.count(),
-        })),
-    ]);
-
-    const total = countResult.total;
+    const paginatedServices = services.slice(
+        offset,
+        offset + limit
+    );
 
     return {
-        services,
+        services: paginatedServices,
         pagination: {
             total,
             page,
