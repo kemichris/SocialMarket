@@ -19,6 +19,17 @@ router.post(
     supplierControllers.createSupplier
 );
 
+// Synchronize supplier balance.
+router.post(
+    '/:id/balance/sync',
+    verifyOrigin,
+    protectCsrf,
+    protect,
+    authorize('admin'),
+    supplierControllers.syncSupplierBalance
+);
+
+
 // Get all suppliers.
 router.get(
     '/',

@@ -1,5 +1,6 @@
 
 import * as supplierServices from '../services/supplier.service.js';
+import { syncFiveSimBalance } from '../integrations/fiveSim/fivesim.balance.js';
 
 // Create supplier.
 export const createSupplier = async (req, res, next) => {
@@ -83,6 +84,22 @@ export const updateSupplierCredentials = async (req, res, next) => {
         res.status(200).json({
             success: true,
             message: 'Supplier credentials updated successfully.',
+            data: supplier,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+// Synchronize the 5SIM supplier balance.
+export const syncSupplierBalance = async (req, res, next) => {
+    try {
+        const supplier = await syncFiveSimBalance();
+
+        res.status(200).json({
+            success: true,
+            message: 'Supplier balance synchronized successfully.',
             data: supplier,
         });
     } catch (error) {
