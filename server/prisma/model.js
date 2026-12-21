@@ -13,3 +13,8 @@ export const ServiceCountry = db.orm.public.ServiceCountry;
 // Supplier
 export const Supplier = db.orm.public.Supplier;
 export const SupplierService = db.orm.public.SupplierService;
+
+// Pricig 
+export const ExchangeRate = db.orm.public.ExchangeRate;
+export const PricingRule = db.orm.public.PricingRule;
+export const PriceHistory = db.orm.public.PriceHistory;

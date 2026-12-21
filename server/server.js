@@ -4,6 +4,7 @@ import { db } from './prisma/db.js';
 import { seedRoles } from './seeders/seedRoles.js';
 import startTokenCleanupJob from './jobs/tokenCleanup.job.js';
 import { startSupplierBalanceJob } from './jobs/supplierBalance.job.js';
+import { startExchangeRateJob } from './jobs/exchangeRate.job.js';
 
 const PORT = process.env.PORT || 3000;
 
@@ -17,6 +18,7 @@ const startServer = async () => {
 
         startTokenCleanupJob();
         startSupplierBalanceJob()
+        startExchangeRateJob()
 
         app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);

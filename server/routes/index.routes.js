@@ -4,6 +4,7 @@ import serviceRoutes from './service.routes.js'
 import supplyRoutes from './supplier.routes.js'
 import countryRoutes from './country.routes.js'
 import supplierServiceRoutes from './supplierService.routes.js'
+import exchangeRateRoutes from './exchangeRate.routes.js'
 
 const router = express.Router();
 
@@ -13,6 +14,7 @@ router.use('/services', serviceRoutes)
 router.use('/suppliers', supplyRoutes)
 router.use('/countries', countryRoutes)
 router.use('/supplier-services', supplierServiceRoutes)
+router.use('/exchange-rates', exchangeRateRoutes);
 
 
 export default router;

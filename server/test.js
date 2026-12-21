@@ -1,14 +1,15 @@
-import fiveSimClient from "./integrations/fiveSim/fiveSim.client.js";
+import { syncExchangeRate, getLatestExchangeRate } from "./services/exchangeRate.service.js";
 
 try {
-    const response = await fiveSimClient.get('/user/profile');
+    const syncedRate = await syncExchangeRate();
 
-    console.log('5SIM connection successful.');
-    console.log('User profile retrieved:', Boolean(response.data));
+    console.log('Exchange rate synchronized successfully:');
+    console.log(syncedRate);
+
+    const latestRate = await getLatestExchangeRate();
+
+    console.log('Latest stored exchange rate:');
+    console.log(latestRate);
 } catch (error) {
-    console.error(
-        '5SIM connection failed:',
-        error.response?.status,
-        error.response?.data || error.message
-    );
+    console.error('Exchange rate synchronization failed:', error.message);
 }
