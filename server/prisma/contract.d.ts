@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ea202c85a0450785daaa86b54e247cfd15309a37c1180c7ab587184951957766'>;
+  StorageHashBase<'2fadf9c14219b8f6f5800c68e5feff8ab2136e68c30bf93dcacd80d29fae508a'>;
 export type ExecutionHash =
   ExecutionHashBase<'2b92754bc702f9f11fb430daba9368941b8d0a191c4f8f66afedb2aba9fb74a3'>;
 export type ProfileHash =
@@ -799,7 +799,8 @@ export namespace Models {
     username: FieldOutputTypes['public']['User']['username'];
     refreshTokens: public_RefreshToken[];
     role: public_Role;
-    readonly [RelationKeys]?: 'refreshTokens' | 'role';
+    wallet: public_Wallet | null;
+    readonly [RelationKeys]?: 'refreshTokens' | 'role' | 'wallet';
   };
   export type public_VirtualNumber = {
     countryId: FieldOutputTypes['public']['VirtualNumber']['countryId'];
@@ -827,7 +828,8 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Wallet']['updatedAt'];
     userId: FieldOutputTypes['public']['Wallet']['userId'];
     transactions: public_WalletTransaction[];
-    readonly [RelationKeys]?: 'transactions';
+    user: public_User;
+    readonly [RelationKeys]?: 'transactions' | 'user';
   };
   export type public_WalletTransaction = {
     amount: FieldOutputTypes['public']['WalletTransaction']['amount'];
@@ -3120,7 +3122,20 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
               ];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Wallet';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly WalletTransaction: {
               columns: {
@@ -5326,6 +5341,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly wallet: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Wallet';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'User';
@@ -5525,6 +5552,15 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['walletId'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
             };

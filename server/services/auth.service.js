@@ -21,56 +21,69 @@ import { generateCsrfToken } from '../utils/csrf.utils.js';
 import { hashToken } from '../utils/token.utils.js';
 
 // Register
+
 export const register = async (userData) => {
-  const { username, email, password } = userData;
+    const { username, email, password } = userData;
 
-  const [existingEmail, existingUsername] = await Promise.all([
-    User.where({ email }).first(),
-    User.where({ username }).first(),
-  ]);
+    const [existingEmail, existingUsername] = await Promise.all([
+        User.where({ email }).first(),
+        User.where({ username }).first(),
+    ]);
 
-  if (existingEmail) {
-    throw new ApiError(409, 'Email already exists.');
-  }
+    if (existingEmail) {
+        throw new ApiError(409, 'Email already exists.');
+    }
 
-  if (existingUsername) {
-    throw new ApiError(409, 'User name already exists.');
-  }
+    if (existingUsername) {
+        throw new ApiError(409, 'User name already exists.');
+    }
 
-  const userRole = await Role.where({ name: 'user' }).first();
+    const userRole = await Role.where({ name: 'user' }).first();
 
-  if (!userRole) {
-    throw new ApiError(500, 'Default user role not found.');
-  }
+    if (!userRole) {
+        throw new ApiError(500, 'Default user role not found.');
+    }
 
-  const hashedPassword = await hashPassword(password);
+    const hashedPassword = await hashPassword(password);
+    const verificationCode = generateCode();
 
-  const verificationCode = generateCode();
+    // Create user and wallet atomically.
+    const user = await db.transaction(async (tx) => {
+        const newUser = await tx.orm.public.User.create({
+            username,
+            email,
+            password: hashedPassword,
+            roleId: userRole.id,
+            emailVerificationCode: verificationCode,
+            emailVerificationExpiresAt: new Date(
+                Date.now() + 10 * 60 * 1000
+            ).toISOString(),
+            emailVerificationLastSent: new Date().toISOString(),
+        });
 
-  const user = await User.create({
-    username,
-    email,
-    password: hashedPassword,
-    roleId: userRole.id,
-    emailVerificationCode: verificationCode,
-    emailVerificationExpiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
-    emailVerificationLastSent: new Date().toISOString(),
-  });
+        await tx.orm.public.Wallet.create({
+            userId: newUser.id,
+        });
 
-  sendVerificationEmail({
-    email: user.email,
-    username: user.username,
-    verificationCode,
-  }).catch((error) => {
-    console.error('Failed to send verification email:', error);
-  });
+        return newUser;
+    });
 
-  return {
-    id: user.id,
-    username: user.firstName,
-    email: user.email,
-  };
+    // Send verification email after successful database transaction.
+    sendVerificationEmail({
+        email: user.email,
+        username: user.username,
+        verificationCode,
+    }).catch((error) => {
+        console.error('Failed to send verification email:', error);
+    });
+
+    return {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+    };
 };
+
 
 // Login
 export const login = async (userData, ipAddress) => {

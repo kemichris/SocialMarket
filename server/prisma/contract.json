@@ -3250,6 +3250,22 @@
                   "model": "Role",
                   "namespace": "public"
                 }
+              },
+              "wallet": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Wallet",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -3577,6 +3593,22 @@
                 },
                 "to": {
                   "model": "WalletTransaction",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
                   "namespace": "public"
                 }
               }
@@ -6663,7 +6695,29 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "userId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Wallet"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "columns": [
@@ -7112,7 +7166,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ea202c85a0450785daaa86b54e247cfd15309a37c1180c7ab587184951957766"
+    "storageHash": "2fadf9c14219b8f6f5800c68e5feff8ab2136e68c30bf93dcacd80d29fae508a"
   },
   "execution": {
     "executionHash": "2b92754bc702f9f11fb430daba9368941b8d0a191c4f8f66afedb2aba9fb74a3",

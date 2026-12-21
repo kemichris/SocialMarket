@@ -120,6 +120,8 @@ model User {
     roleId String
     role   Role @relation(fields: [roleId], references: [id])
 
+    wallet Wallet?
+
     refreshTokens RefreshToken[]
 }
 
@@ -494,6 +496,8 @@ model Wallet {
     createdAt DateTime @default(now())
     updatedAt temporal.UpdatedAt
 
+    user User @relation(fields: [userId], references: [id])
+    
     transactions WalletTransaction[]
 
     @@index([status])

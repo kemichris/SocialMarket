@@ -18,3 +18,6 @@ export const SupplierService = db.orm.public.SupplierService;
 export const ExchangeRate = db.orm.public.ExchangeRate;
 export const PricingRule = db.orm.public.PricingRule;
 export const PriceHistory = db.orm.public.PriceHistory;
+
+// Wallet management
+export const Wallet = db.orm.public.Wallet;
