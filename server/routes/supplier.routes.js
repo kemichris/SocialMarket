@@ -46,6 +46,17 @@ router.patch(
     supplierControllers.updateSupplier
 );
 
+// Update supplier credentials.
+router.patch(
+    '/:id/credentials',
+    verifyOrigin,
+    protectCsrf,
+    protect,
+    authorize('admin'),
+    validate(supplierValidators.updateSupplierCredentialsSchema),
+    supplierControllers.updateSupplierCredentials
+);
+
 export default router;
 
 

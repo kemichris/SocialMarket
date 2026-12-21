@@ -53,6 +53,7 @@ export const getSupplierById = async (req, res, next) => {
     }
 };
 
+
 // Update supplier.
 export const updateSupplier = async (req, res, next) => {
     try {
@@ -64,6 +65,24 @@ export const updateSupplier = async (req, res, next) => {
         res.status(200).json({
             success: true,
             message: 'Supplier updated successfully.',
+            data: supplier,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Update supplier credentials.
+export const updateSupplierCredentials = async (req, res, next) => {
+    try {
+        const supplier = await supplierServices.updateSupplierCredentials(
+            req.params.id,
+            req.validatedData
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Supplier credentials updated successfully.',
             data: supplier,
         });
     } catch (error) {

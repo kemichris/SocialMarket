@@ -83,3 +83,22 @@ export const updateSupplierSchema = z.object({
             message: 'Provide at least one field to update.',
         }
     );
+
+
+// Validate supplier credential updates.
+export const updateSupplierCredentialsSchema = z.object({
+    apiKey: z.string()
+        .min(1, 'API key cannot be empty.')
+        .optional(),
+
+    apiSecret: z.string()
+        .min(1, 'API secret cannot be empty.')
+        .optional(),
+})
+.strict()
+.refine(
+    (data) => data.apiKey !== undefined || data.apiSecret !== undefined,
+    {
+        message: 'Provide an API key or API secret.',
+    }
+);

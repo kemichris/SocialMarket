@@ -1,12 +1,10 @@
-import 'dotenv/config';
-import { syncFiveSimCatalogue } from './services/fiveSim.sync.service.js';
+import { getSupplierCredentials } from "./services/supplier.service.js";
 
-try {
-    const result = await syncFiveSimCatalogue();
+const credentials = await getSupplierCredentials(
+    '50dbb055-f040-46bc-a2b3-736ab0c0535d'
+);
 
-    console.log('5SIM synchronization completed.');
-    console.dir(result, { depth: null });
-} catch (error) {
-    console.error('Synchronization failed:', error.statusCode, error.message);
-    console.error(error.errors);
-}
+console.log({
+    apiKeyRetrieved: Boolean(credentials.apiKey),
+    apiSecretRetrieved: Boolean(credentials.apiSecret),
+});
