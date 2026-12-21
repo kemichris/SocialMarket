@@ -1,29 +1,45 @@
-import { PricingRule } from './prisma/model.js';
+import {
+    creditWallet,
+    debitWallet,
+} from './services/walletTransaction.service.js';
 
-const PRICING_RULE_ID = '85b1f164-a1fd-44f2-9eae-4e262c9e237d';
+const userId = '467e015a-22e2-4daa-b682-249c47b1e38b';
 
-const deletePricingRule = async () => {
-    try {
-        const existingRule = await PricingRule
-            .where({ id: PRICING_RULE_ID })
-            .first();
+try {
+    // Test wallet credit: ₦1,000.
+    console.log('\n--- CREDIT TEST ---');
 
-        if (!existingRule) {
-            console.log('Pricing rule not found.');
-            return;
-        }
+    const credit = await creditWallet({
+        userId,
+        amount: 1000,
+        type: 'ADJUSTMENT',
+        description: 'Wallet credit test',
+    });
 
-        console.log('Pricing rule found:', existingRule);
+    console.log('Credit result:', credit);
 
-        await PricingRule
-    .where({ id: PRICING_RULE_ID })
-    .delete();
+    // Test wallet debit: ₦300.
+    console.log('\n--- DEBIT TEST ---');
 
-console.log('Pricing rule deleted successfully.');
+    const debit = await debitWallet({
+        userId,
+        amount: 300,
+        type: 'ADJUSTMENT',
+        description: 'Wallet debit test',
+    });
 
-    } catch (error) {
-        console.error('Operation failed:', error.message);
-    }
-};
+    console.log('Debit result:', debit);
 
-deletePricingRule();
+    // Test insufficient balance.
+    console.log('\n--- INSUFFICIENT BALANCE TEST ---');
+
+    await debitWallet({
+        userId,
+        amount: 1000000,
+        type: 'PURCHASE',
+        description: 'Insufficient balance test',
+    });
+
+} catch (error) {
+    console.log('Expected test result:', error.message);
+}
