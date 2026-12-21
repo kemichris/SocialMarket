@@ -1,10 +1,14 @@
-import { getSupplierCredentials } from "./services/supplier.service.js";
+import fiveSimClient from "./integrations/fiveSim/fiveSim.client.js";
 
-const credentials = await getSupplierCredentials(
-    '50dbb055-f040-46bc-a2b3-736ab0c0535d'
-);
+try {
+    const response = await fiveSimClient.get('/user/profile');
 
-console.log({
-    apiKeyRetrieved: Boolean(credentials.apiKey),
-    apiSecretRetrieved: Boolean(credentials.apiSecret),
-});
+    console.log('5SIM connection successful.');
+    console.log('User profile retrieved:', Boolean(response.data));
+} catch (error) {
+    console.error(
+        '5SIM connection failed:',
+        error.response?.status,
+        error.response?.data || error.message
+    );
+}
