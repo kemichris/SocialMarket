@@ -17,8 +17,6 @@ export const createService = async (req, res, next) => {
 };
 
 // Get All Services
-
-// Get All Services
 export const getServices = async (req, res, next) => {
     try {
         const { page, limit, search, type, isActive } =
@@ -46,7 +44,6 @@ export const getServices = async (req, res, next) => {
         next(error);
     }
 };
-
 
 // Get Service By ID
 export const getServiceById = async (req, res, next) => {
@@ -90,6 +87,44 @@ export const deleteService = async (req, res, next) => {
             success: true,
             message: 'Service deactivated successfully',
             data: service,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Get countries associated with a service.
+export const getServiceCountries = async (req, res, next) => {
+    try {
+        const countries = await serviceServices.getServiceCountries(
+            req.params.id
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Service countries retrieved successfully',
+            data: countries,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Activate or deactivate a service country.
+export const updateServiceCountryStatus = async (req, res, next) => {
+    try {
+        const { isActive } = req.validatedData;
+
+        const serviceCountry = await serviceServices.updateServiceCountryStatus(
+            req.params.id,
+            req.params.countryId,
+            isActive
+        );
+
+        res.status(200).json({
+            success: true,
+            message: `Service country ${isActive ? 'activated' : 'deactivated'} successfully`,
+            data: serviceCountry,
         });
     } catch (error) {
         next(error);

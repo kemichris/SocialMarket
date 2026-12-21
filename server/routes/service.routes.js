@@ -36,6 +36,14 @@ router.get(
     serviceControllers.getServiceById
 );
 
+ // Get countries associated with a service.
+router.get(
+    '/:id/countries',
+    protect,
+    authorize('admin'),
+    serviceControllers.getServiceCountries
+);
+
 // Update Service
 router.patch(
     '/:id',
@@ -45,6 +53,16 @@ router.patch(
     authorize('admin'),
     validate(serviceValidator.updateServiceSchema),
     serviceControllers.updateService
+);
+
+router.patch(
+    '/:id/countries/:countryId/status',
+    verifyOrigin,
+    protectCsrf,
+    protect,
+    authorize('admin'),
+    validate(serviceValidator.updateServiceCountryStatusSchema),
+    serviceControllers.updateServiceCountryStatus
 );
 
 // Delete Service (Soft Delete)

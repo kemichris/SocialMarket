@@ -139,3 +139,81 @@ export const deleteService = async (id) => {
 
     return deletedService;
 };
+
+ // Get countries associated with a service.
+export const getServiceCountries = async (serviceId) => {
+    const service = await Service
+        .where({ id: serviceId })
+        .first();
+
+    if (!service) {
+        throw new ApiError(404, 'Service not found');
+    }
+
+    const serviceCountries = await ServiceCountry
+        .where({ serviceId })
+        .all();
+
+    const countries = await Promise.all(
+        serviceCountries.map(async (serviceCountry) => {
+            const country = await Country
+                .where({ id: serviceCountry.countryId })
+                .first();
+
+            return {
+                id: serviceCountry.id,
+                serviceId: serviceCountry.serviceId,
+                countryId: serviceCountry.countryId,
+                isActive: serviceCountry.isActive,
+                country,
+            };
+        })
+    );
+
+    return countries;
+};
+
+
+// Activate or deactivate a country for a service.
+export const updateServiceCountryStatus = async (serviceId, countryId, isActive) => {
+    const service = await Service
+        .where({ id: serviceId })
+        .first();
+
+    if (!service) {
+        throw new ApiError(404, 'Service not found');
+    }
+
+    const country = await Country
+        .where({ id: countryId })
+        .first();
+
+    if (!country) {
+        throw new ApiError(404, 'Country not found');
+    }
+
+    if (isActive && !country.isActive) {
+        throw new ApiError(400, 'Cannot activate a service country when the country is globally inactive');
+    }
+
+    const serviceCountry = await ServiceCountry
+        .where({ serviceId, countryId })
+        .first();
+
+    if (!serviceCountry) {
+        throw new ApiError(404, 'Service-country relationship not found');
+    }
+
+    if (serviceCountry.isActive === isActive) {
+        throw new ApiError(400, `Service country is already ${isActive ? 'active' : 'inactive'}`);
+    }
+
+    const updatedServiceCountry = await ServiceCountry
+        .where({ id: serviceCountry.id })
+        .update({ isActive });
+
+    return {
+        ...updatedServiceCountry,
+        country,
+    };
+};

@@ -47,3 +47,8 @@ export const getServicesSchema = z.object({
 
     isActive: z.enum(['true', 'false']).optional(),
 }).strict();
+
+
+export const updateServiceCountryStatusSchema = z.object({
+    isActive: z.boolean(),
+}).strict();
