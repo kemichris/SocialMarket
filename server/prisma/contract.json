@@ -546,21 +546,6 @@
                   "namespace": "public"
                 }
               },
-              "pricingRules": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "countryId"
-                  ]
-                },
-                "to": {
-                  "model": "PricingRule",
-                  "namespace": "public"
-                }
-              },
               "services": {
                 "cardinality": "1:N",
                 "on": {
@@ -1655,13 +1640,6 @@
           },
           "PricingRule": {
             "fields": {
-              "countryId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1693,13 +1671,6 @@
                   "kind": "scalar"
                 }
               },
-              "serviceId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -1711,60 +1682,9 @@
                 }
               }
             },
-            "relations": {
-              "country": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "countryId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Country",
-                  "namespace": "public"
-                }
-              },
-              "priceHistory": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "pricingRuleId"
-                  ]
-                },
-                "to": {
-                  "model": "PriceHistory",
-                  "namespace": "public"
-                }
-              },
-              "service": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "serviceId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Service",
-                  "namespace": "public"
-                }
-              }
-            },
+            "relations": {},
             "storage": {
               "fields": {
-                "countryId": {
-                  "column": "countryId"
-                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -1776,9 +1696,6 @@
                 },
                 "markupValue": {
                   "column": "markupValue"
-                },
-                "serviceId": {
-                  "column": "serviceId"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -2295,21 +2212,6 @@
                 },
                 "to": {
                   "model": "Order",
-                  "namespace": "public"
-                }
-              },
-              "pricingRules": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "serviceId"
-                  ]
-                },
-                "to": {
-                  "model": "PricingRule",
                   "namespace": "public"
                 }
               },
@@ -5088,11 +4990,6 @@
             },
             "PricingRule": {
               "columns": {
-                "countryId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -5128,11 +5025,6 @@
                   },
                   "nullable": false
                 },
-                "serviceId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -5142,77 +5034,14 @@
                   }
                 }
               },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "PricingRule_countryId_idx_27b43b27"
-                  },
-                  "source": {
-                    "columns": [
-                      "countryId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "PricingRule"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Country"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "PricingRule_serviceId_idx_b5d9acbf"
-                  },
-                  "source": {
-                    "columns": [
-                      "serviceId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "PricingRule"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Service"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "countryId"
-                  ],
-                  "name": "PricingRule_countryId_idx_27b43b27",
-                  "prefix": "PricingRule_countryId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "serviceId"
-                  ],
-                  "name": "PricingRule_serviceId_idx_b5d9acbf",
-                  "prefix": "PricingRule_serviceId_idx",
-                  "unique": false
-                }
-              ],
+              "foreignKeys": [],
+              "indexes": [],
               "primaryKey": {
                 "columns": [
                   "id"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "serviceId",
-                    "countryId"
-                  ]
-                }
-              ]
+              "uniques": []
             },
             "RefreshToken": {
               "columns": {
@@ -7302,7 +7131,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "55b32c20d425ae33b92d5e90087b49549afffeaac46c0d719966330e34f24ab5"
+    "storageHash": "8dcf64e08a075dc3b5493d67afd077b57d76744d26f6fae5bf3052ff9fa33e6c"
   },
   "execution": {
     "executionHash": "2b92754bc702f9f11fb430daba9368941b8d0a191c4f8f66afedb2aba9fb74a3",

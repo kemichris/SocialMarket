@@ -155,7 +155,6 @@ model Service {
 
     countries        ServiceCountry[]
     supplierServices SupplierService[]
-    pricingRules     PricingRule[]
     orders           Order[]
     virtualNumbers   VirtualNumber[]
 
@@ -177,7 +176,6 @@ model Country {
 
     services         ServiceCountry[]
     supplierServices SupplierService[]
-    pricingRules     PricingRule[]
     orders           Order[]
     virtualNumbers   VirtualNumber[]
 
@@ -293,19 +291,11 @@ model ExchangeRate {
 }
 
 model PricingRule {
-  id           String        @id @onCreate(uuid())
-  serviceId    String
-  countryId    String
-  markupValue  Int           @default(0)
-  isActive     Boolean       @default(true)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @onCreate(now()) @onUpdate(now())
-
-  service      Service       @relation(fields: [serviceId], references: [id])
-  country      Country       @relation(fields: [countryId], references: [id])
-  priceHistory PriceHistory[]
-
-  @@unique([serviceId, countryId])
+  id          String   @id @onCreate(uuid())
+  markupValue Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @onCreate(now()) @onUpdate(now())
 }
 
 model PriceHistory {

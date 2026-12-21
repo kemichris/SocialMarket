@@ -1,0 +1,90 @@
+
+import * as pricingServices from '../services/pricing.service.js';
+
+// Create Global Pricing Rule.
+export const createPricingRule = async (req, res, next) => {
+    try {
+        const pricingRule = await pricingServices.createPricingRule(
+            req.validatedData
+        );
+
+        res.status(201).json({
+            success: true,
+            message: 'Global pricing rule created successfully',
+            data: pricingRule,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Get Global Pricing Rule.
+export const getPricingRule = async (req, res, next) => {
+    try {
+        const pricingRule = await pricingServices.getPricingRule();
+
+        res.status(200).json({
+            success: true,
+            message: 'Global pricing rule retrieved successfully',
+            data: pricingRule,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Update Global Pricing Rule.
+export const updatePricingRule = async (req, res, next) => {
+    try {
+        const pricingRule = await pricingServices.updatePricingRule(
+            req.validatedData
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Global pricing rule updated successfully',
+            data: pricingRule,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Activate or Deactivate Global Pricing Rule.
+export const updatePricingRuleStatus = async (req, res, next) => {
+    try {
+        const { isActive } = req.validatedData;
+
+        const pricingRule = await pricingServices.updatePricingRuleStatus(
+            isActive
+        );
+
+        res.status(200).json({
+            success: true,
+            message: `Global pricing rule ${isActive ? 'activated' : 'deactivated'} successfully`,
+            data: pricingRule,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Calculate Service Price.
+export const calculateServicePrice = async (req, res, next) => {
+    try {
+        const { serviceId, countryId } = req.params;
+
+        const pricing = await pricingServices.calculateServicePrice(
+            serviceId,
+            countryId
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Service price calculated successfully',
+            data: pricing,
+        });
+    } catch (error) {
+        next(error);
+    }
+};

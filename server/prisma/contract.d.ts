@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'55b32c20d425ae33b92d5e90087b49549afffeaac46c0d719966330e34f24ab5'>;
+  StorageHashBase<'8dcf64e08a075dc3b5493d67afd077b57d76744d26f6fae5bf3052ff9fa33e6c'>;
 export type ExecutionHash =
   ExecutionHashBase<'2b92754bc702f9f11fb430daba9368941b8d0a191c4f8f66afedb2aba9fb74a3'>;
 export type ProfileHash =
@@ -519,12 +519,10 @@ export namespace Models {
     name: FieldOutputTypes['public']['Country']['name'];
     updatedAt: FieldOutputTypes['public']['Country']['updatedAt'];
     orders: public_Order[];
-    pricingRules: public_PricingRule[];
     services: public_ServiceCountry[];
     supplierServices: public_SupplierService[];
     virtualNumbers: public_VirtualNumber[];
-    readonly [RelationKeys]?:
-      'orders' | 'pricingRules' | 'services' | 'supplierServices' | 'virtualNumbers';
+    readonly [RelationKeys]?: 'orders' | 'services' | 'supplierServices' | 'virtualNumbers';
   };
   export type public_EmailMessage = {
     body: FieldOutputTypes['public']['EmailMessage']['body'];
@@ -636,17 +634,12 @@ export namespace Models {
     readonly [RelationKeys]?: 'pricingRule';
   };
   export type public_PricingRule = {
-    countryId: FieldOutputTypes['public']['PricingRule']['countryId'];
     createdAt: FieldOutputTypes['public']['PricingRule']['createdAt'];
     id: FieldOutputTypes['public']['PricingRule']['id'];
     isActive: FieldOutputTypes['public']['PricingRule']['isActive'];
     markupValue: FieldOutputTypes['public']['PricingRule']['markupValue'];
-    serviceId: FieldOutputTypes['public']['PricingRule']['serviceId'];
     updatedAt: FieldOutputTypes['public']['PricingRule']['updatedAt'];
-    country: public_Country;
-    priceHistory: public_PriceHistory[];
-    service: public_Service;
-    readonly [RelationKeys]?: 'country' | 'priceHistory' | 'service';
+    readonly [RelationKeys]?: never;
   };
   export type public_RefreshToken = {
     createdAt: FieldOutputTypes['public']['RefreshToken']['createdAt'];
@@ -702,11 +695,9 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Service']['updatedAt'];
     countries: public_ServiceCountry[];
     orders: public_Order[];
-    pricingRules: public_PricingRule[];
     supplierServices: public_SupplierService[];
     virtualNumbers: public_VirtualNumber[];
-    readonly [RelationKeys]?:
-      'countries' | 'orders' | 'pricingRules' | 'supplierServices' | 'virtualNumbers';
+    readonly [RelationKeys]?: 'countries' | 'orders' | 'supplierServices' | 'virtualNumbers';
   };
   export type public_ServiceCountry = {
     countryId: FieldOutputTypes['public']['ServiceCountry']['countryId'];
@@ -1785,12 +1776,6 @@ type ContractBase = Omit<
             };
             readonly PricingRule: {
               columns: {
-                readonly countryId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1825,12 +1810,6 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly serviceId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1840,47 +1819,9 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['serviceId', 'countryId'] }];
-              indexes: readonly [
-                {
-                  readonly name: 'PricingRule_countryId_idx_27b43b27';
-                  readonly prefix: 'PricingRule_countryId_idx';
-                  readonly columns: readonly ['countryId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'PricingRule_serviceId_idx_b5d9acbf';
-                  readonly prefix: 'PricingRule_serviceId_idx';
-                  readonly columns: readonly ['serviceId'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'PricingRule';
-                    readonly columns: readonly ['countryId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Country';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'PricingRule';
-                    readonly columns: readonly ['serviceId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Service';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
             };
             readonly RefreshToken: {
               columns: {
@@ -3691,17 +3632,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['countryId'];
                 };
               };
-              readonly pricingRules: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PricingRule';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['countryId'];
-                };
-              };
               readonly services: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -4379,10 +4309,6 @@ type ContractBase = Omit<
           };
           readonly PricingRule: {
             readonly fields: {
-              readonly countryId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -4403,10 +4329,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly serviceId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -4416,53 +4338,15 @@ type ContractBase = Omit<
                 };
               };
             };
-            readonly relations: {
-              readonly country: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Country';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['countryId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly priceHistory: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PriceHistory';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['pricingRuleId'];
-                };
-              };
-              readonly service: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Service';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['serviceId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
+            readonly relations: Record<string, never>;
             readonly storage: {
               readonly table: 'PricingRule';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly countryId: { readonly column: 'countryId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
                 readonly markupValue: { readonly column: 'markupValue' };
-                readonly serviceId: { readonly column: 'serviceId' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -4781,17 +4665,6 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Order';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['serviceId'];
-                };
-              };
-              readonly pricingRules: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PricingRule';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
