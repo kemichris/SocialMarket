@@ -54,7 +54,6 @@ export const getSupplierById = async (req, res, next) => {
     }
 };
 
-
 // Update supplier.
 export const updateSupplier = async (req, res, next) => {
     try {

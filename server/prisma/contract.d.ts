@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8dcf64e08a075dc3b5493d67afd077b57d76744d26f6fae5bf3052ff9fa33e6c'>;
+  StorageHashBase<'aa8772ea637c7a0568bf49f357964752f70f49e3a3c67949db862b28206ac966'>;
 export type ExecutionHash =
   ExecutionHashBase<'2b92754bc702f9f11fb430daba9368941b8d0a191c4f8f66afedb2aba9fb74a3'>;
 export type ProfileHash =
@@ -622,14 +622,10 @@ export namespace Models {
   export type public_PriceHistory = {
     changedBy: FieldOutputTypes['public']['PriceHistory']['changedBy'];
     createdAt: FieldOutputTypes['public']['PriceHistory']['createdAt'];
-    exchangeRate: FieldOutputTypes['public']['PriceHistory']['exchangeRate'];
     id: FieldOutputTypes['public']['PriceHistory']['id'];
     newMarkup: FieldOutputTypes['public']['PriceHistory']['newMarkup'];
-    newPrice: FieldOutputTypes['public']['PriceHistory']['newPrice'];
     oldMarkup: FieldOutputTypes['public']['PriceHistory']['oldMarkup'];
-    oldPrice: FieldOutputTypes['public']['PriceHistory']['oldPrice'];
     pricingRuleId: FieldOutputTypes['public']['PriceHistory']['pricingRuleId'];
-    supplierPrice: FieldOutputTypes['public']['PriceHistory']['supplierPrice'];
     pricingRule: public_PricingRule;
     readonly [RelationKeys]?: 'pricingRule';
   };
@@ -639,7 +635,8 @@ export namespace Models {
     isActive: FieldOutputTypes['public']['PricingRule']['isActive'];
     markupValue: FieldOutputTypes['public']['PricingRule']['markupValue'];
     updatedAt: FieldOutputTypes['public']['PricingRule']['updatedAt'];
-    readonly [RelationKeys]?: never;
+    priceHistory: public_PriceHistory[];
+    readonly [RelationKeys]?: 'priceHistory';
   };
   export type public_RefreshToken = {
     createdAt: FieldOutputTypes['public']['RefreshToken']['createdAt'];
@@ -1699,13 +1696,6 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
-                readonly exchangeRate: {
-                  readonly dataType: 'pg/numeric';
-                  readonly codecId: 'pg/numeric@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly precision: 18; readonly scale: 6 };
-                  readonly many: false;
-                };
                 readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1718,19 +1708,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly newPrice: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
                 readonly oldMarkup: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly oldPrice: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
@@ -1742,16 +1720,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly supplierPrice: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'PriceHistory_createdAt_idx_9575dbd7';
+                  readonly prefix: 'PriceHistory_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'PriceHistory_pricingRuleId_idx_82b4f1da';
                   readonly prefix: 'PriceHistory_pricingRuleId_idx';
@@ -4239,14 +4217,6 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
-              readonly exchangeRate: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/numeric@1';
-                  readonly typeParams: { readonly precision: 18; readonly scale: 6 };
-                };
-              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4255,25 +4225,13 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly newPrice: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
               readonly oldMarkup: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly oldPrice: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly pricingRuleId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly supplierPrice: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: {
@@ -4296,14 +4254,10 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly changedBy: { readonly column: 'changedBy' };
                 readonly createdAt: { readonly column: 'createdAt' };
-                readonly exchangeRate: { readonly column: 'exchangeRate' };
                 readonly id: { readonly column: 'id' };
                 readonly newMarkup: { readonly column: 'newMarkup' };
-                readonly newPrice: { readonly column: 'newPrice' };
                 readonly oldMarkup: { readonly column: 'oldMarkup' };
-                readonly oldPrice: { readonly column: 'oldPrice' };
                 readonly pricingRuleId: { readonly column: 'pricingRuleId' };
-                readonly supplierPrice: { readonly column: 'supplierPrice' };
               };
             };
           };
@@ -4338,7 +4292,19 @@ type ContractBase = Omit<
                 };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly priceHistory: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PriceHistory';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['pricingRuleId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'PricingRule';
               readonly namespaceId: 'public';

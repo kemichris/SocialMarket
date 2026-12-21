@@ -33,17 +33,42 @@ export const getPricingRule = async (req, res, next) => {
     }
 };
 
+// Get pricing history
+export const getPricingHistory = async (req, res, next) => {
+    try {
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const limit = Math.min(
+            100,
+            Math.max(1, Number(req.query.limit) || 10)
+        );
+
+        const result = await pricingServices.getPricingHistory(
+            page,
+            limit
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Pricing history retrieved successfully.',
+            data: result,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 // Update Global Pricing Rule.
 export const updatePricingRule = async (req, res, next) => {
     try {
-        const pricingRule = await pricingServices.updatePricingRule(
-            req.validatedData
+        const result = await pricingServices.updatePricingRule(
+            req.validatedData,
+            req.user.id
         );
 
         res.status(200).json({
             success: true,
             message: 'Global pricing rule updated successfully',
-            data: pricingRule,
+            data: result,
         });
     } catch (error) {
         next(error);

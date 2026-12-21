@@ -1,85 +1,29 @@
+import { PricingRule } from './prisma/model.js';
 
-import {
-    PricingRule,
-} from './prisma/model.js';
+const PRICING_RULE_ID = '85b1f164-a1fd-44f2-9eae-4e262c9e237d';
 
-import {
-    createPricingRule,
-    getPricingRules,
-    getPricingRuleById,
-    calculateServicePrice,
-    updatePricingRule,
-} from './services/pricing.service.js';
-
-const SERVICE_ID = '22051e15-38cc-4543-99e2-52d28e13f028';
-const COUNTRY_ID = 'c5525146-d269-475f-9124-ec0e552444de';
-
-const runTest = async () => {
+const deletePricingRule = async () => {
     try {
-        console.log('\n--- PRICING SERVICE TEST ---');
-
-        // 1. Create pricing rule.
         const existingRule = await PricingRule
-            .where({ serviceId: SERVICE_ID })
+            .where({ id: PRICING_RULE_ID })
             .first();
 
         if (!existingRule) {
-            throw new Error('No pricing rule found for this service.');
+            console.log('Pricing rule not found.');
+            return;
         }
 
-        const createdRule = await getPricingRuleById(existingRule.id);
+        console.log('Pricing rule found:', existingRule);
 
-        console.log('Existing pricing rule:', createdRule);
+        await PricingRule
+    .where({ id: PRICING_RULE_ID })
+    .delete();
 
-        // 2. Check raw database value.
-        console.log('\n2. Checking database value...');
-
-        const databaseRule = await PricingRule
-            .where({ id: createdRule.id })
-            .first();
-
-        console.log('Database markup (kobo):', databaseRule.markupValue);
-
-        // 3. Retrieve pricing rule.
-        console.log('\n3. Retrieving pricing rule...');
-
-        const retrievedRule = await getPricingRuleById(createdRule.id);
-
-        console.log('Returned markup (naira):', retrievedRule.markupValue);
-
-        // 4. Retrieve pricing rules.
-        console.log('\n4. Retrieving pricing rules...');
-
-        const rules = await getPricingRules(1, 10, {
-            serviceId: SERVICE_ID,
-        });
-
-        console.log('Pricing rules:', rules);
-
-        // 5. Update markup.
-        console.log('\n5. Updating markup...');
-
-        const updatedRule = await updatePricingRule(createdRule.id, {
-            markupValue: 70,
-        });
-
-        console.log('Updated rule:', updatedRule);
-
-        // 6. Calculate selling price.
-        console.log('\n6. Calculating selling price...');
-
-        const price = await calculateServicePrice(
-            SERVICE_ID,
-            COUNTRY_ID
-        );
-
-        console.log('Price calculation:', price);
-
-        console.log('\n--- TEST COMPLETED ---');
+console.log('Pricing rule deleted successfully.');
 
     } catch (error) {
-        console.error('\nTEST FAILED:', error.message);
+        console.error('Operation failed:', error.message);
     }
 };
 
-runTest();
+deletePricingRule();

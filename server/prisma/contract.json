@@ -1522,17 +1522,6 @@
                   }
                 }
               },
-              "exchangeRate": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/numeric@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 18,
-                    "scale": 6
-                  }
-                }
-              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -1547,21 +1536,7 @@
                   "kind": "scalar"
                 }
               },
-              "newPrice": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
               "oldMarkup": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "oldPrice": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -1572,13 +1547,6 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "supplierPrice": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               }
@@ -1609,29 +1577,17 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
-                "exchangeRate": {
-                  "column": "exchangeRate"
-                },
                 "id": {
                   "column": "id"
                 },
                 "newMarkup": {
                   "column": "newMarkup"
                 },
-                "newPrice": {
-                  "column": "newPrice"
-                },
                 "oldMarkup": {
                   "column": "oldMarkup"
                 },
-                "oldPrice": {
-                  "column": "oldPrice"
-                },
                 "pricingRuleId": {
                   "column": "pricingRuleId"
-                },
-                "supplierPrice": {
-                  "column": "supplierPrice"
                 }
               },
               "namespaceId": "public",
@@ -1682,7 +1638,23 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "priceHistory": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "pricingRuleId"
+                  ]
+                },
+                "to": {
+                  "model": "PriceHistory",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "createdAt": {
@@ -4905,15 +4877,6 @@
                     "precision": 3
                   }
                 },
-                "exchangeRate": {
-                  "codecId": "pg/numeric@1",
-                  "dataType": "pg/numeric",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 18,
-                    "scale": 6
-                  }
-                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -4924,17 +4887,7 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
-                "newPrice": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
                 "oldMarkup": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "oldPrice": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
@@ -4942,11 +4895,6 @@
                 "pricingRuleId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
-                },
-                "supplierPrice": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "nullable": false
                 }
               },
@@ -4972,6 +4920,14 @@
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "PriceHistory_createdAt_idx_9575dbd7",
+                  "prefix": "PriceHistory_createdAt_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "pricingRuleId"
@@ -7131,7 +7087,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8dcf64e08a075dc3b5493d67afd077b57d76744d26f6fae5bf3052ff9fa33e6c"
+    "storageHash": "aa8772ea637c7a0568bf49f357964752f70f49e3a3c67949db862b28206ac966"
   },
   "execution": {
     "executionHash": "2b92754bc702f9f11fb430daba9368941b8d0a191c4f8f66afedb2aba9fb74a3",

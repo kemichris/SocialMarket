@@ -291,26 +291,27 @@ model ExchangeRate {
 }
 
 model PricingRule {
-  id          String   @id @onCreate(uuid())
-  markupValue Int      @default(0)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @onCreate(now()) @onUpdate(now())
+    id          String   @id @onCreate(uuid())
+    markupValue Int      @default(0)
+    isActive    Boolean  @default(true)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @onCreate(now()) @onUpdate(now())
+
+    priceHistory PriceHistory[]
 }
 
 model PriceHistory {
-  id            String      @id @onCreate(uuid())
-  pricingRuleId String
-  oldPrice      Int
-  newPrice      Int
-  oldMarkup     Int
-  newMarkup     Int
-  exchangeRate  NumericString(18, 6)
-  supplierPrice Int
-  changedBy     String?
-  createdAt     DateTime    @default(now())
+    id            String      @id @onCreate(uuid())
+    pricingRuleId String
+    oldMarkup     Int
+    newMarkup     Int
+    changedBy     String?
+    createdAt     DateTime    @default(now())
 
-  pricingRule   PricingRule @relation(fields: [pricingRuleId], references: [id])
+    pricingRule PricingRule @relation(fields: [pricingRuleId], references: [id])
+
+    @@index([pricingRuleId])
+    @@index([createdAt])
 }
 
 // ==========================================

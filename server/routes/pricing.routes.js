@@ -2,7 +2,7 @@
 import express from 'express';
 
 import * as pricingControllers from '../controllers/pricing.controller.js';
-import * as pricingValidators from '../validators/pricing.validator.js';
+import * as pricingValidators from '../validators/pricing.validators.js';
 
 import { validate } from '../middlewares/validate.middleware.js';
 import {
@@ -53,6 +53,13 @@ router.patch(
     authorize('admin'),
     validate(pricingValidators.updatePricingRuleSchema),
     pricingControllers.updatePricingRule
+);
+
+router.get(
+    '/history',
+    protect,
+    authorize('admin'),
+    pricingControllers.getPricingHistory
 );
 
 // Activate or deactivate global pricing rule.

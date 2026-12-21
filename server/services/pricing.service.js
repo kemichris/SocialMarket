@@ -1,6 +1,6 @@
-
 import {
     PricingRule,
+    PriceHistory,
     Service,
     Country,
     ServiceCountry,
@@ -8,6 +8,8 @@ import {
     Supplier,
     ExchangeRate,
 } from '../prisma/model.js';
+
+import { db } from '../prisma/db.js';
 
 import ApiError from '../utils/apiError.utils.js';
 
@@ -93,23 +95,29 @@ const getCurrentExchangeRate = async () => {
 
 // Create global pricing rule.
 export const createPricingRule = async (data) => {
-    const existingRule = await PricingRule
-        .where({})
-        .first();
+    // Count all existing pricing rules.
+    const { total } = await PricingRule
+        .aggregate((a) => ({
+            total: a.count(),
+        }));
 
-    if (existingRule) {
+    // Only allow creation when no pricing rule exists.
+    if (total >= 1) {
         throw new ApiError(
             409,
             'Global pricing rule already exists'
         );
     }
 
+    // Convert frontend naira input to kobo.
     const markupValue = nairaToKobo(String(data.markupValue));
 
+    // Create the global pricing rule with an automatically generated ID.
     const pricingRule = await PricingRule.create({
         markupValue,
     });
 
+    // Return markup in naira.
     return {
         ...pricingRule,
         markupValue: koboToNaira(pricingRule.markupValue),
@@ -126,21 +134,78 @@ export const getPricingRule = async () => {
     };
 };
 
-// Update global pricing markup.
-export const updatePricingRule = async (data) => {
-    const existingRule = await getGlobalPricingRule();
+// Get global pricing history.
+export const getPricingHistory = async (page = 1, limit = 10) => {
+    const offset = (page - 1) * limit;
 
-    const markupValue = nairaToKobo(String(data.markupValue));
+    const history = await PriceHistory
+        .where({})
+        .orderBy((record) => record.createdAt.desc())
+        .offset(offset)
+        .limit(limit)
+        .all();
 
-    const updatedRule = await PricingRule
-        .where({ id: existingRule.id })
-        .update({
-            markupValue,
-        });
+    const { total } = await PriceHistory
+        .aggregate((a) => ({
+            total: a.count(),
+        }));
 
     return {
-        ...updatedRule,
-        markupValue: koboToNaira(updatedRule.markupValue),
+        history: history.map((record) => ({
+            ...record,
+            oldMarkup: koboToNaira(record.oldMarkup),
+            newMarkup: koboToNaira(record.newMarkup),
+        })),
+        pagination: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
+        },
+    };
+};
+
+// Update global pricing markup and record its history.
+export const updatePricingRule = async (data, changedBy = null) => {
+    const markupValue = nairaToKobo(String(data.markupValue));
+
+    const result = await db.transaction(async (tx) => {
+        // Retrieve the current global pricing rule.
+        const existingRule = await tx.orm.public.PricingRule
+            .where({})
+            .first();
+
+        if (!existingRule) {
+            throw new ApiError(404, 'Global pricing rule not found');
+        }
+
+        // Avoid creating history for an unchanged markup.
+        if (existingRule.markupValue === markupValue) {
+            throw new ApiError(
+                400,
+                'New markup is the same as the current markup'
+            );
+        }
+
+        // Update the global pricing rule.
+        const updatedRule = await tx.orm.public.PricingRule
+            .where({ id: existingRule.id })
+            .update({ markupValue });
+
+        // Record the markup change.
+        await tx.orm.public.PriceHistory.create({
+            pricingRuleId: existingRule.id,
+            oldMarkup: existingRule.markupValue,
+            newMarkup: markupValue,
+            changedBy,
+        });
+
+        return updatedRule;
+    });
+
+    return {
+        ...result,
+        markupValue: koboToNaira(result.markupValue),
     };
 };
 
@@ -194,10 +259,14 @@ export const calculateServicePrice = async (serviceId, countryId) => {
         );
     }
 
+    // Retrieve the global pricing rule.
     const pricingRule = await getGlobalPricingRule();
 
     if (!pricingRule.isActive) {
-        throw new ApiError(400, 'Global pricing rule is inactive');
+        throw new ApiError(
+            400,
+            'Global pricing rule is inactive'
+        );
     }
 
     const supplierOffer = await getBestSupplierOffer(
@@ -227,9 +296,14 @@ export const calculateServicePrice = async (serviceId, countryId) => {
             id: supplierOffer.supplier.id,
             name: supplierOffer.supplier.name,
         },
+
+        // Supplier price: USD cents to USD.
         supplierPrice: centsToUsd(supplierOffer.supplierPrice),
+
         exchangeRate: exchangeRate.rate,
         exchangeRateDate: exchangeRate.rateDate,
+
+        // Customer-facing values: kobo to naira.
         markupValue: koboToNaira(pricingRule.markupValue),
         supplierCost: koboToNaira(calculation.supplierCostKobo),
         sellingPrice: koboToNaira(calculation.sellingPrice),
