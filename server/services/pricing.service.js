@@ -95,14 +95,12 @@ const getCurrentExchangeRate = async () => {
 
 // Create global pricing rule.
 export const createPricingRule = async (data) => {
-    // Count all existing pricing rules.
-    const { total } = await PricingRule
-        .aggregate((a) => ({
-            total: a.count(),
-        }));
+    // Check whether the global pricing rule already exists.
+    const existingRule = await PricingRule
+        .where({ scope: 'GLOBAL' })
+        .first();
 
-    // Only allow creation when no pricing rule exists.
-    if (total >= 1) {
+    if (existingRule) {
         throw new ApiError(
             409,
             'Global pricing rule already exists'
@@ -112,12 +110,11 @@ export const createPricingRule = async (data) => {
     // Convert frontend naira input to kobo.
     const markupValue = nairaToKobo(String(data.markupValue));
 
-    // Create the global pricing rule with an automatically generated ID.
+    // Create the global pricing rule.
     const pricingRule = await PricingRule.create({
         markupValue,
     });
 
-    // Return markup in naira.
     return {
         ...pricingRule,
         markupValue: koboToNaira(pricingRule.markupValue),

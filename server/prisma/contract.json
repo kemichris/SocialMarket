@@ -1627,6 +1627,13 @@
                   "kind": "scalar"
                 }
               },
+              "scope": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -1668,6 +1675,9 @@
                 },
                 "markupValue": {
                   "column": "markupValue"
+                },
+                "scope": {
+                  "column": "scope"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -4981,6 +4991,15 @@
                   },
                   "nullable": false
                 },
+                "scope": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "GLOBAL"
+                  },
+                  "nullable": false
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -4997,7 +5016,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "scope"
+                  ]
+                }
+              ]
             },
             "RefreshToken": {
               "columns": {
@@ -7087,7 +7112,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "aa8772ea637c7a0568bf49f357964752f70f49e3a3c67949db862b28206ac966"
+    "storageHash": "ea202c85a0450785daaa86b54e247cfd15309a37c1180c7ab587184951957766"
   },
   "execution": {
     "executionHash": "2b92754bc702f9f11fb430daba9368941b8d0a191c4f8f66afedb2aba9fb74a3",
