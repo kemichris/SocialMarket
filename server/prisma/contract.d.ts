@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cf7b198709210853fbc31361e3314b29cc24bd733df1fb4d18078d08a46f7b77'>;
+  StorageHashBase<'55b32c20d425ae33b92d5e90087b49549afffeaac46c0d719966330e34f24ab5'>;
 export type ExecutionHash =
-  ExecutionHashBase<'42ddda5dd57f67a1d3626d3d0b39a1deab5a01b4f5c361bf43094f6b0cab8584'>;
+  ExecutionHashBase<'2b92754bc702f9f11fb430daba9368941b8d0a191c4f8f66afedb2aba9fb74a3'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -325,12 +325,6 @@ type FieldTypeOverrides = {
           readonly input: 'PENDING' | 'SUCCESSFUL' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
         };
       };
-      readonly PricingRule: {
-        readonly markupType: {
-          readonly output: 'FIXED' | 'PERCENTAGE';
-          readonly input: 'FIXED' | 'PERCENTAGE';
-        };
-      };
       readonly Refund: {
         readonly status: {
           readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'PROCESSED';
@@ -430,12 +424,6 @@ type ColumnTypeOverrides = {
       readonly status: {
         readonly output: 'PENDING' | 'SUCCESSFUL' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
         readonly input: 'PENDING' | 'SUCCESSFUL' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
-      };
-    };
-    readonly PricingRule: {
-      readonly markupType: {
-        readonly output: 'FIXED' | 'PERCENTAGE';
-        readonly input: 'FIXED' | 'PERCENTAGE';
       };
     };
     readonly Refund: {
@@ -548,6 +536,16 @@ export namespace Models {
     temporaryEmail: public_TemporaryEmail;
     readonly [RelationKeys]?: 'temporaryEmail';
   };
+  export type public_ExchangeRate = {
+    base: FieldOutputTypes['public']['ExchangeRate']['base'];
+    createdAt: FieldOutputTypes['public']['ExchangeRate']['createdAt'];
+    id: FieldOutputTypes['public']['ExchangeRate']['id'];
+    quote: FieldOutputTypes['public']['ExchangeRate']['quote'];
+    rate: FieldOutputTypes['public']['ExchangeRate']['rate'];
+    rateDate: FieldOutputTypes['public']['ExchangeRate']['rateDate'];
+    source: FieldOutputTypes['public']['ExchangeRate']['source'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Notification = {
     createdAt: FieldOutputTypes['public']['Notification']['createdAt'];
     id: FieldOutputTypes['public']['Notification']['id'];
@@ -626,10 +624,14 @@ export namespace Models {
   export type public_PriceHistory = {
     changedBy: FieldOutputTypes['public']['PriceHistory']['changedBy'];
     createdAt: FieldOutputTypes['public']['PriceHistory']['createdAt'];
+    exchangeRate: FieldOutputTypes['public']['PriceHistory']['exchangeRate'];
     id: FieldOutputTypes['public']['PriceHistory']['id'];
+    newMarkup: FieldOutputTypes['public']['PriceHistory']['newMarkup'];
     newPrice: FieldOutputTypes['public']['PriceHistory']['newPrice'];
+    oldMarkup: FieldOutputTypes['public']['PriceHistory']['oldMarkup'];
     oldPrice: FieldOutputTypes['public']['PriceHistory']['oldPrice'];
     pricingRuleId: FieldOutputTypes['public']['PriceHistory']['pricingRuleId'];
+    supplierPrice: FieldOutputTypes['public']['PriceHistory']['supplierPrice'];
     pricingRule: public_PricingRule;
     readonly [RelationKeys]?: 'pricingRule';
   };
@@ -638,9 +640,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['PricingRule']['createdAt'];
     id: FieldOutputTypes['public']['PricingRule']['id'];
     isActive: FieldOutputTypes['public']['PricingRule']['isActive'];
-    markupType: FieldOutputTypes['public']['PricingRule']['markupType'];
     markupValue: FieldOutputTypes['public']['PricingRule']['markupValue'];
-    sellingPrice: FieldOutputTypes['public']['PricingRule']['sellingPrice'];
     serviceId: FieldOutputTypes['public']['PricingRule']['serviceId'];
     updatedAt: FieldOutputTypes['public']['PricingRule']['updatedAt'];
     country: public_Country;
@@ -876,6 +876,7 @@ export declare const models: {
     AuditLog: Models.public_AuditLog;
     Country: Models.public_Country;
     EmailMessage: Models.public_EmailMessage;
+    ExchangeRate: Models.public_ExchangeRate;
     Notification: Models.public_Notification;
     Order: Models.public_Order;
     OrderEvent: Models.public_OrderEvent;
@@ -1149,6 +1150,75 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly ExchangeRate: {
+              columns: {
+                readonly base: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'USD'>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly quote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'NGN'>;
+                  };
+                  readonly many: false;
+                };
+                readonly rate: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 18; readonly scale: 6 };
+                  readonly many: false;
+                };
+                readonly rateDate: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly source: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ExchangeRate_base_quote_createdAt_idx_3a7873e3';
+                  readonly prefix: 'ExchangeRate_base_quote_createdAt_idx';
+                  readonly columns: readonly ['base', 'quote', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly Notification: {
               columns: {
@@ -1638,13 +1708,32 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly exchangeRate: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 18; readonly scale: 6 };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly newMarkup: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly newPrice: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly oldMarkup: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
@@ -1662,16 +1751,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly supplierPrice: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [
-                {
-                  readonly name: 'PriceHistory_changedBy_idx_32003e48';
-                  readonly prefix: 'PriceHistory_changedBy_idx';
-                  readonly columns: readonly ['changedBy'];
-                  readonly unique: false;
-                },
                 {
                   readonly name: 'PriceHistory_pricingRuleId_idx_82b4f1da';
                   readonly prefix: 'PriceHistory_pricingRuleId_idx';
@@ -1726,16 +1815,6 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly markupType: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'FIXED'>;
-                  };
-                  readonly many: false;
-                };
                 readonly markupValue: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1744,12 +1823,6 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
                   };
-                  readonly many: false;
-                };
-                readonly sellingPrice: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly serviceId: {
@@ -1773,12 +1846,6 @@ type ContractBase = Omit<
                   readonly name: 'PricingRule_countryId_idx_27b43b27';
                   readonly prefix: 'PricingRule_countryId_idx';
                   readonly columns: readonly ['countryId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'PricingRule_isActive_idx_77fe3ba1';
-                  readonly prefix: 'PricingRule_isActive_idx';
-                  readonly columns: readonly ['isActive'];
                   readonly unique: false;
                 },
                 {
@@ -3361,10 +3428,6 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['ACTIVE', 'COMPLETED', 'CANCELLED', 'EXPIRED', 'FAILED'];
             };
-            readonly MarkupType: {
-              readonly kind: 'valueSet';
-              readonly values: readonly ['FIXED', 'PERCENTAGE'];
-            };
             readonly NotificationType: {
               readonly kind: 'valueSet';
               readonly values: readonly ['INFO', 'SUCCESS', 'WARNING', 'ERROR'];
@@ -3435,6 +3498,10 @@ type ContractBase = Omit<
     readonly EmailMessage: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'EmailMessage';
+    };
+    readonly ExchangeRate: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ExchangeRate';
     };
     readonly Notification: {
       readonly namespace: 'public' & NamespaceId;
@@ -3740,6 +3807,64 @@ type ContractBase = Omit<
                 readonly sender: { readonly column: 'sender' };
                 readonly subject: { readonly column: 'subject' };
                 readonly temporaryEmailId: { readonly column: 'temporaryEmailId' };
+              };
+            };
+          };
+          readonly ExchangeRate: {
+            readonly fields: {
+              readonly base: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly quote: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly rate: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 18; readonly scale: 6 };
+                };
+              };
+              readonly rateDate: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly source: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'ExchangeRate';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly base: { readonly column: 'base' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly quote: { readonly column: 'quote' };
+                readonly rate: { readonly column: 'rate' };
+                readonly rateDate: { readonly column: 'rateDate' };
+                readonly source: { readonly column: 'source' };
               };
             };
           };
@@ -4184,11 +4309,27 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly exchangeRate: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 18; readonly scale: 6 };
+                };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly newMarkup: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly newPrice: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly oldMarkup: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
@@ -4199,6 +4340,10 @@ type ContractBase = Omit<
               readonly pricingRuleId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly supplierPrice: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: {
@@ -4221,10 +4366,14 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly changedBy: { readonly column: 'changedBy' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly exchangeRate: { readonly column: 'exchangeRate' };
                 readonly id: { readonly column: 'id' };
+                readonly newMarkup: { readonly column: 'newMarkup' };
                 readonly newPrice: { readonly column: 'newPrice' };
+                readonly oldMarkup: { readonly column: 'oldMarkup' };
                 readonly oldPrice: { readonly column: 'oldPrice' };
                 readonly pricingRuleId: { readonly column: 'pricingRuleId' };
+                readonly supplierPrice: { readonly column: 'supplierPrice' };
               };
             };
           };
@@ -4250,15 +4399,7 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
-              readonly markupType: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly markupValue: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly sellingPrice: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
@@ -4320,9 +4461,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
-                readonly markupType: { readonly column: 'markupType' };
                 readonly markupValue: { readonly column: 'markupValue' };
-                readonly sellingPrice: { readonly column: 'sellingPrice' };
                 readonly serviceId: { readonly column: 'serviceId' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
@@ -5731,13 +5870,6 @@ type ContractBase = Omit<
               { readonly name: 'FAILED'; readonly value: 'FAILED' },
             ];
           };
-          readonly MarkupType: {
-            readonly codecId: 'pg/text@1';
-            readonly members: readonly [
-              { readonly name: 'FIXED'; readonly value: 'FIXED' },
-              { readonly name: 'PERCENTAGE'; readonly value: 'PERCENTAGE' },
-            ];
-          };
           readonly NotificationType: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -5837,10 +5969,6 @@ type ContractBase = Omit<
             { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
             { readonly name: 'EXPIRED'; readonly value: 'EXPIRED' },
             { readonly name: 'FAILED'; readonly value: 'FAILED' },
-          ];
-          readonly MarkupType: readonly [
-            { readonly name: 'FIXED'; readonly value: 'FIXED' },
-            { readonly name: 'PERCENTAGE'; readonly value: 'PERCENTAGE' },
           ];
           readonly NotificationType: readonly [
             { readonly name: 'INFO'; readonly value: 'INFO' },
@@ -5971,6 +6099,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'EmailMessage';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ExchangeRate';
             readonly field: 'id';
             readonly namespace: 'public';
           };

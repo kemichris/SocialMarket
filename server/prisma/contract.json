@@ -16,6 +16,10 @@
       "model": "EmailMessage",
       "namespace": "public"
     },
+    "ExchangeRate": {
+      "model": "ExchangeRate",
+      "namespace": "public"
+    },
     "Notification": {
       "model": "Notification",
       "namespace": "public"
@@ -131,19 +135,6 @@
               {
                 "name": "FAILED",
                 "value": "FAILED"
-              }
-            ]
-          },
-          "MarkupType": {
-            "codecId": "pg/text@1",
-            "members": [
-              {
-                "name": "FIXED",
-                "value": "FIXED"
-              },
-              {
-                "name": "PERCENTAGE",
-                "value": "PERCENTAGE"
               }
             ]
           },
@@ -739,6 +730,97 @@
               },
               "namespaceId": "public",
               "table": "EmailMessage"
+            }
+          },
+          "ExchangeRate": {
+            "fields": {
+              "base": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "quote": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 6
+                  }
+                }
+              },
+              "rateDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "base": {
+                  "column": "base"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "quote": {
+                  "column": "quote"
+                },
+                "rate": {
+                  "column": "rate"
+                },
+                "rateDate": {
+                  "column": "rateDate"
+                },
+                "source": {
+                  "column": "source"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ExchangeRate"
             }
           },
           "Notification": {
@@ -1455,6 +1537,17 @@
                   }
                 }
               },
+              "exchangeRate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 6
+                  }
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -1462,7 +1555,21 @@
                   "kind": "scalar"
                 }
               },
+              "newMarkup": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "newPrice": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "oldMarkup": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -1480,6 +1587,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "supplierPrice": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               }
@@ -1510,17 +1624,29 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "exchangeRate": {
+                  "column": "exchangeRate"
+                },
                 "id": {
                   "column": "id"
                 },
+                "newMarkup": {
+                  "column": "newMarkup"
+                },
                 "newPrice": {
                   "column": "newPrice"
+                },
+                "oldMarkup": {
+                  "column": "oldMarkup"
                 },
                 "oldPrice": {
                   "column": "oldPrice"
                 },
                 "pricingRuleId": {
                   "column": "pricingRuleId"
+                },
+                "supplierPrice": {
+                  "column": "supplierPrice"
                 }
               },
               "namespaceId": "public",
@@ -1560,27 +1686,7 @@
                   "kind": "scalar"
                 }
               },
-              "markupType": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "MarkupType",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
-              },
               "markupValue": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "sellingPrice": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -1668,14 +1774,8 @@
                 "isActive": {
                   "column": "isActive"
                 },
-                "markupType": {
-                  "column": "markupType"
-                },
                 "markupValue": {
                   "column": "markupValue"
-                },
-                "sellingPrice": {
-                  "column": "sellingPrice"
                 },
                 "serviceId": {
                   "column": "serviceId"
@@ -4195,6 +4295,86 @@
               },
               "uniques": []
             },
+            "ExchangeRate": {
+              "columns": {
+                "base": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "USD"
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "quote": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "NGN"
+                  },
+                  "nullable": false
+                },
+                "rate": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 6
+                  }
+                },
+                "rateDate": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "source": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "base",
+                    "quote",
+                    "createdAt"
+                  ],
+                  "name": "ExchangeRate_base_quote_createdAt_idx_3a7873e3",
+                  "prefix": "ExchangeRate_base_quote_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Notification": {
               "checks": [
                 {
@@ -4823,12 +5003,31 @@
                     "precision": 3
                   }
                 },
+                "exchangeRate": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 6
+                  }
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "newMarkup": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
                 "newPrice": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "oldMarkup": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
@@ -4841,6 +5040,11 @@
                 "pricingRuleId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "supplierPrice": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
                   "nullable": false
                 }
               },
@@ -4868,14 +5072,6 @@
               "indexes": [
                 {
                   "columns": [
-                    "changedBy"
-                  ],
-                  "name": "PriceHistory_changedBy_idx_32003e48",
-                  "prefix": "PriceHistory_changedBy_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
                     "pricingRuleId"
                   ],
                   "name": "PriceHistory_pricingRuleId_idx_82b4f1da",
@@ -4891,13 +5087,6 @@
               "uniques": []
             },
             "PricingRule": {
-              "checks": [
-                {
-                  "expression": "\"markupType\" IN ('FIXED', 'PERCENTAGE')",
-                  "name": "PricingRule_markupType_check_e4de87b0",
-                  "prefix": "PricingRule_markupType_check"
-                }
-              ],
               "columns": {
                 "countryId": {
                   "codecId": "pg/text@1",
@@ -4930,21 +5119,6 @@
                   },
                   "nullable": false
                 },
-                "markupType": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "FIXED"
-                  },
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "MarkupType",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
                 "markupValue": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -4952,11 +5126,6 @@
                     "kind": "literal",
                     "value": 0
                   },
-                  "nullable": false
-                },
-                "sellingPrice": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "nullable": false
                 },
                 "serviceId": {
@@ -5020,14 +5189,6 @@
                   ],
                   "name": "PricingRule_countryId_idx_27b43b27",
                   "prefix": "PricingRule_countryId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "isActive"
-                  ],
-                  "name": "PricingRule_isActive_idx_77fe3ba1",
-                  "prefix": "PricingRule_isActive_idx",
                   "unique": false
                 },
                 {
@@ -7044,13 +7205,6 @@
                 "FAILED"
               ]
             },
-            "MarkupType": {
-              "kind": "valueSet",
-              "values": [
-                "FIXED",
-                "PERCENTAGE"
-              ]
-            },
             "NotificationType": {
               "kind": "valueSet",
               "values": [
@@ -7148,10 +7302,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cf7b198709210853fbc31361e3314b29cc24bd733df1fb4d18078d08a46f7b77"
+    "storageHash": "55b32c20d425ae33b92d5e90087b49549afffeaac46c0d719966330e34f24ab5"
   },
   "execution": {
-    "executionHash": "42ddda5dd57f67a1d3626d3d0b39a1deab5a01b4f5c361bf43094f6b0cab8584",
+    "executionHash": "2b92754bc702f9f11fb430daba9368941b8d0a191c4f8f66afedb2aba9fb74a3",
     "mutations": {
       "defaults": [
         {
@@ -7204,6 +7358,17 @@
           },
           "ref": {
             "entry": "EmailMessage",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ExchangeRate",
             "field": "id",
             "namespace": "public"
           }

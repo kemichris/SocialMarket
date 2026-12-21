@@ -52,11 +52,6 @@ enum TransactionStatus {
     REVERSED
 }
 
-enum MarkupType {
-    FIXED
-    PERCENTAGE
-}
-
 enum RefundStatus {
     PENDING
     APPROVED
@@ -285,43 +280,47 @@ model SupplierRequestLog {
 // PRICING MANAGEMENT
 // ==========================================
 
+model ExchangeRate {
+  id        String       @id @onCreate(uuid())
+  base      String       @default("USD")
+  quote     String       @default("NGN")
+  rate      NumericString(18, 6)
+  source    String
+  rateDate  DateTime
+  createdAt DateTime     @default(now())
+
+  @@index([base, quote, createdAt])
+}
+
 model PricingRule {
-    id        String @id @onCreate(uuid())
-    serviceId String
-    countryId String
+  id           String        @id @onCreate(uuid())
+  serviceId    String
+  countryId    String
+  markupValue  Int           @default(0)
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @onCreate(now()) @onUpdate(now())
 
-    sellingPrice Int
-    markupType   MarkupType @default(FIXED)
-    markupValue  Int        @default(0)
+  service      Service       @relation(fields: [serviceId], references: [id])
+  country      Country       @relation(fields: [countryId], references: [id])
+  priceHistory PriceHistory[]
 
-    isActive Boolean @default(true)
-
-    createdAt DateTime @default(now())
-    updatedAt temporal.UpdatedAt
-
-    service Service @relation(fields: [serviceId], references: [id])
-    country Country @relation(fields: [countryId], references: [id])
-
-    priceHistory PriceHistory[]
-
-    @@unique([serviceId, countryId])
-    @@index([isActive])
+  @@unique([serviceId, countryId])
 }
 
 model PriceHistory {
-    id            String @id @onCreate(uuid())
-    pricingRuleId String
+  id            String      @id @onCreate(uuid())
+  pricingRuleId String
+  oldPrice      Int
+  newPrice      Int
+  oldMarkup     Int
+  newMarkup     Int
+  exchangeRate  NumericString(18, 6)
+  supplierPrice Int
+  changedBy     String?
+  createdAt     DateTime    @default(now())
 
-    oldPrice Int
-    newPrice Int
-
-    changedBy String?
-    createdAt DateTime @default(now())
-
-    pricingRule PricingRule @relation(fields: [pricingRuleId], references: [id])
-
-    @@index([pricingRuleId])
-    @@index([changedBy])
+  pricingRule   PricingRule @relation(fields: [pricingRuleId], references: [id])
 }
 
 // ==========================================
