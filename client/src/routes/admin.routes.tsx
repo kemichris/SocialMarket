@@ -2,6 +2,7 @@ import { AdminLayout } from "../pages/layouts/AdminLayout";
 import { Dashboard } from "../pages/admin/Dashboard";
 import { Providers } from "../pages/admin/Providers";
 import { Services } from "../pages/admin/Services";
+import { Countries } from "../pages/admin/Countries";
 
 export const adminRoutes = [
   {
@@ -18,6 +19,10 @@ export const adminRoutes = [
       {
         path: "/admin/supply/services",
         element: <Services />,
+      },
+      {
+        path: "/admin/supply/countries",
+        element: <Countries />,
       },
     ],
   },

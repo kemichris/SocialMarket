@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaPen } from "react-icons/fa";
@@ -10,6 +9,8 @@ import type { TableColumn } from "../../common/table/tableTypes";
 import { AddProvider } from "./AddProvider";
 import { EditProvider } from "./EditProvider";
 import { ConfirmationModal } from "../../common/ConfirmationModal";
+
+import { Loader } from "../../common/Loader";
 
 import {
   getSuppliers,
@@ -333,21 +334,25 @@ export default function ProvidersTable() {
         </button>
       </div>
 
-      <Table
-        columns={columns}
-        data={suppliers}
-        loading={loading}
-        getRowKey={(row) => row.id}
-        emptyMessage="No suppliers available"
-        currentPage={pagination.page}
-        totalPages={pagination.totalPages}
-        totalItems={pagination.total}
-        pageSize={pagination.limit}
-        onPageChange={(page) => fetchSuppliers(page, search)}
-        searchValue={search}
-        onSearchChange={setSearch}
-        searchPlaceholder="Search suppliers..."
-      />
+      {loading ? (
+        <Loader />
+      ) : (
+        <Table
+          columns={columns}
+          data={suppliers}
+          loading={false}
+          getRowKey={(row) => row.id}
+          emptyMessage="No suppliers available"
+          currentPage={pagination.page}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.total}
+          pageSize={pagination.limit}
+          onPageChange={(page) => fetchSuppliers(page, search)}
+          searchValue={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search suppliers..."
+        />
+      )}
 
       {showAddProvider && (
         <AddProvider

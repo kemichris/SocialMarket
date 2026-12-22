@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaPen } from "react-icons/fa";
@@ -9,6 +8,8 @@ import type { TableColumn } from "../../common/table/tableTypes";
 
 import { getServices } from "../../../services/catalogue.service";
 import { getApiErrorMessage } from "../../../utils/apiError";
+
+import { Loader } from "../../common/Loader";
 
 interface Service {
   id: string;
@@ -58,9 +59,7 @@ export default function ServicesTable() {
       } catch (error) {
         console.error("Failed to fetch services:", error);
 
-        toast.error(
-          getApiErrorMessage(error, "Failed to load services"),
-        );
+        toast.error(getApiErrorMessage(error, "Failed to load services"));
       } finally {
         setLoading(false);
       }
@@ -91,9 +90,7 @@ export default function ServicesTable() {
 
         console.error("Failed to fetch services:", error);
 
-        toast.error(
-          getApiErrorMessage(error, "Failed to load services"),
-        );
+        toast.error(getApiErrorMessage(error, "Failed to load services"));
       } finally {
         if (!ignore) {
           setLoading(false);
@@ -178,26 +175,28 @@ export default function ServicesTable() {
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">
-          Services
-        </h1>
+        <h1 className="text-xl font-semibold text-white">Services</h1>
       </div>
 
-      <Table
-        columns={columns}
-        data={services}
-        loading={loading}
-        getRowKey={(row) => row.id}
-        emptyMessage="No services available"
-        currentPage={pagination.page}
-        totalPages={pagination.totalPages}
-        totalItems={pagination.total}
-        pageSize={pagination.limit}
-        onPageChange={(page) => fetchServices(page, search)}
-        searchValue={search}
-        onSearchChange={setSearch}
-        searchPlaceholder="Search services..."
-      />
+      {loading ? (
+        <Loader />
+      ) : (
+        <Table
+          columns={columns}
+          data={services}
+          loading={loading}
+          getRowKey={(row) => row.id}
+          emptyMessage="No services available"
+          currentPage={pagination.page}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.total}
+          pageSize={pagination.limit}
+          onPageChange={(page) => fetchServices(page, search)}
+          searchValue={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search services..."
+        />
+      )}
     </div>
   );
 }

@@ -51,7 +51,7 @@ export function Table<T>({
               value={searchValue ?? ""}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={searchPlaceholder}
-              className="w-full rounded-lg border border-border-dark bg-[#111318] px-4 py-3 text-sm text-white outline-none placeholder:text-muted-light focus:border-gray-500"
+              className="w-full rounded-lg border border-border-dark bg-card-dark px-4 py-3 text-sm text-white outline-none placeholder:text-muted-light focus:border-blue-light"
             />
           </div>
         </div>

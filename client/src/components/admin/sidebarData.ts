@@ -74,9 +74,9 @@ export const sidebarData = [
         path: '/admin/supply/countries',
       },
       {
-        name: 'Service availability',
+        name: 'Catalogue',
         icon: FaRoute,
-        path: '/admin/supply/routing',
+        path: '/admin/supply/catalogue',
       },
       {
         name: 'Pricing',
