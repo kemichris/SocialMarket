@@ -38,7 +38,7 @@ export function Table<T>({
     return (
         <div className="mb-16 space-y-4">
 
-            <div className="overflow-x-auto rounded-xl border border-[#292D35]">
+            <div className="overflow-x-auto rounded-xl border border-border-dark">
 
                 <table className="min-w-full text-left">
 
@@ -49,7 +49,7 @@ export function Table<T>({
                             <tr>
                                 <td
                                     colSpan={columns.length}
-                                    className="py-10 text-center text-sm text-gray-400"
+                                    className="py-10 text-center text-sm text-muted-light"
                                 >
                                     Loading data...
                                 </td>

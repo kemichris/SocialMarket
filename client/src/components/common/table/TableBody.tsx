@@ -23,7 +23,7 @@ export function TableBody<T>({
                 <tr>
                     <td
                         colSpan={columns.length}
-                        className="py-10 text-center text-sm text-gray-400"
+                        className="py-10 text-center text-sm text-secondary"
                     >
                         {emptyMessage}
                     </td>
@@ -33,7 +33,7 @@ export function TableBody<T>({
     }
 
     return (
-        <tbody className="divide-y divide-[#292D35]">
+        <tbody className="divide-y divide-border-dark">
             {data.map((row) => (
                 <tr
                     key={getRowKey(row)}
@@ -46,7 +46,7 @@ export function TableBody<T>({
                     {columns.map((column) => (
                         <td
                             key={String(column.key)}
-                            className={`px-5 py-4 text-sm text-gray-300 whitespace-nowrap ${column.className || ''}`}
+                            className={`px-5 py-4 text-sm text-secondary whitespace-nowrap ${column.className || ''}`}
                         >
                             {column.render
                                 ? column.render(row)

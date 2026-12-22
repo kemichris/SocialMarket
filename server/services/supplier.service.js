@@ -2,6 +2,7 @@ import { Supplier } from '../prisma/model.js';
 import ApiError from '../utils/apiError.utils.js';
 
 import { encryptCredential, decryptCredential } from '../utils/encryption.utils.js';
+import { centsToUsd } from '../utils/money.utils.js';
 
 // Supported supplier statuses.
 const SUPPLIER_STATUSES = [
@@ -29,7 +30,10 @@ const sanitizeSupplier = (supplier) => {
         ...safeSupplier
     } = supplier;
 
-    return safeSupplier;
+    return {
+        ...safeSupplier,
+        balance: centsToUsd(safeSupplier.balance),
+    };
 };
 
 // Create a supplier.

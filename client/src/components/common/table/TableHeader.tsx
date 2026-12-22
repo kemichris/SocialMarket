@@ -6,12 +6,12 @@ interface TableHeaderProps<T> {
 
 export function TableHeader<T>({ columns }: TableHeaderProps<T>) {
     return (
-        <thead className="bg-[#191C23]">
+        <thead className="bg-blue-dark">
             <tr>
                 {columns.map((column) => (
                     <th
                         key={String(column.key)}
-                        className={`px-5 py-4 text-left text-sm font-medium text-gray-400 whitespace-nowrap ${column.className || ''}`}
+                        className={`px-5 py-4 text-left text-sm font-medium text-muted-light whitespace-nowrap ${column.className || ''}`}
                     >
                         {column.label}
                     </th>

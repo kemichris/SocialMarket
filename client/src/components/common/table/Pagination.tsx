@@ -45,7 +45,7 @@ export function Pagination({
                     <button
                         onClick={onPrevious}
                         disabled={currentPage === 1}
-                        className="rounded-lg border border-[#292D35] px-3 py-2 text-sm text-gray-300 transition hover:bg-[#191C23] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-lg border border-[#292D35] px-3 py-2 text-sm text-muted-light transition hover:bg-[#191C23] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         Previous
                     </button>
