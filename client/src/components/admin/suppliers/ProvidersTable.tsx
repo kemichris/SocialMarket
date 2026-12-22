@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaPen } from "react-icons/fa";
@@ -8,11 +7,13 @@ import { Table } from "../../common/table/Table";
 import type { TableColumn } from "../../common/table/tableTypes";
 
 import { AddProvider } from "./AddProvider";
+import { EditProvider } from "./EditProvider";
 import { ConfirmationModal } from "../../common/ConfirmationModal";
 
 import {
   getSuppliers,
   createSupplier,
+  updateSupplier,
   deleteSupplier,
 } from "../../../services/supplier.service";
 
@@ -40,10 +41,14 @@ export default function ProvidersTable() {
   const [deleting, setDeleting] = useState(false);
 
   const [showAddProvider, setShowAddProvider] = useState(false);
+  const [showEditProvider, setShowEditProvider] = useState(false);
+  const [selectedProvider, setSelectedProvider] = useState<Supplier | null>(
+    null,
+  );
 
   const [showModal, setShowModal] = useState(false);
   const [modalAction, setModalAction] = useState<(() => Promise<void>) | null>(
-    null
+    null,
   );
   const [modalMessage, setModalMessage] = useState("");
 
@@ -87,9 +92,38 @@ export default function ProvidersTable() {
       toast.error(
         getApiErrorMessage(
           error,
-          "Provider was added, but the supplier list could not be refreshed."
-        )
+          "Provider was added, but the supplier list could not be refreshed.",
+        ),
       );
+    }
+  };
+
+  const handleEditProvider = async (formData: {
+    name: string;
+    slug: string;
+    apiBaseUrl: string;
+  }) => {
+    if (!selectedProvider) return;
+
+    try {
+      const res = await updateSupplier(selectedProvider.id, formData);
+
+      try {
+        await fetchSuppliers(false);
+        toast.success(res.message || "Provider updated successfully");
+      } catch (error) {
+        toast.success(res.message || "Provider updated successfully");
+        toast.error(
+          getApiErrorMessage(
+            error,
+            "Provider updated, but the list could not be refreshed.",
+          ),
+        );
+      }
+    } catch (error) {
+      console.error("Failed to update supplier:", error);
+      toast.error(getApiErrorMessage(error, "Failed to update provider"));
+      throw error;
     }
   };
 
@@ -119,8 +153,8 @@ export default function ProvidersTable() {
       toast.error(
         getApiErrorMessage(
           error,
-          "Provider was deleted, but the supplier list could not be refreshed."
-        )
+          "Provider was deleted, but the supplier list could not be refreshed.",
+        ),
       );
     } finally {
       setDeleting(false);
@@ -128,9 +162,7 @@ export default function ProvidersTable() {
   };
 
   const openDeleteModal = (supplier: Supplier) => {
-    setModalMessage(
-      `Are you sure you want to delete ${supplier.name}?`
-    );
+    setModalMessage(`Are you sure you want to delete ${supplier.name}?`);
 
     setModalAction(() => async () => {
       await handleDeleteProvider(supplier.id);
@@ -195,7 +227,8 @@ export default function ProvidersTable() {
             type="button"
             onClick={(event) => {
               event.stopPropagation();
-              console.log("Edit", row.id);
+              setSelectedProvider(row);
+              setShowEditProvider(true);
             }}
             className="text-gray-400"
             aria-label={`Edit ${row.name}`}
@@ -246,6 +279,17 @@ export default function ProvidersTable() {
         <AddProvider
           onClose={() => setShowAddProvider(false)}
           onSubmit={handleAddProvider}
+        />
+      )}
+
+      {showEditProvider && selectedProvider && (
+        <EditProvider
+          provider={selectedProvider}
+          onClose={() => {
+            setShowEditProvider(false);
+            setSelectedProvider(null);
+          }}
+          onSubmit={handleEditProvider}
         />
       )}
 
