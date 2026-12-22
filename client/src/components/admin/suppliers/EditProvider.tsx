@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { IoClose } from "react-icons/io5";
 
@@ -27,9 +26,7 @@ export function EditProvider({
 
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
 
     setFormData((prev) => ({
@@ -45,8 +42,6 @@ export function EditProvider({
       setLoading(true);
       await onSubmit(formData);
       onClose();
-    } catch (error) {
-      // Parent handles the error and toast.
     } finally {
       setLoading(false);
     }
@@ -62,9 +57,7 @@ export function EditProvider({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white">
-            Edit Provider
-          </h2>
+          <h2 className="text-lg font-semibold text-white">Edit Provider</h2>
 
           <button
             type="button"
