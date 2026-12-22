@@ -55,6 +55,7 @@ export default function ProvidersTable() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
+  const [search, setSearch] = useState("");
 
   const [pagination, setPagination] = useState<PaginationData>({
     page: 1,
@@ -65,23 +66,26 @@ export default function ProvidersTable() {
 
   const [showAddProvider, setShowAddProvider] = useState(false);
   const [showEditProvider, setShowEditProvider] = useState(false);
-  const [selectedProvider, setSelectedProvider] =
-    useState<Supplier | null>(null);
+  const [selectedProvider, setSelectedProvider] = useState<Supplier | null>(
+    null,
+  );
 
   const [showModal, setShowModal] = useState(false);
-  const [modalAction, setModalAction] =
-    useState<(() => Promise<void>) | null>(null);
+  const [modalAction, setModalAction] = useState<(() => Promise<void>) | null>(
+    null,
+  );
   const [modalMessage, setModalMessage] = useState("");
 
-  // Fetch suppliers from the backend
+  // Fetch suppliers
   const fetchSuppliers = useCallback(
-    async (page = 1, showLoader = true) => {
+    async (page = 1, searchTerm = search, showLoader = true) => {
       try {
         if (showLoader) setLoading(true);
 
         const response = await getSuppliers({
           page,
           limit: PAGE_SIZE,
+          search: searchTerm,
         });
 
         setSuppliers(response.data);
@@ -92,18 +96,21 @@ export default function ProvidersTable() {
         if (showLoader) setLoading(false);
       }
     },
-    [],
+    [search],
   );
 
-  // Initial request
+  // Initial fetch and debounced search
   useEffect(() => {
     let ignore = false;
 
-    const loadSuppliers = async () => {
+    const timeout = setTimeout(async () => {
       try {
+        setLoading(true);
+
         const response = await getSuppliers({
           page: 1,
           limit: PAGE_SIZE,
+          search,
         });
 
         if (ignore) return;
@@ -114,23 +121,17 @@ export default function ProvidersTable() {
         if (ignore) return;
 
         console.error("Failed to fetch suppliers:", error);
-
-        toast.error(
-          getApiErrorMessage(error, "Failed to load suppliers"),
-        );
+        toast.error(getApiErrorMessage(error, "Failed to load suppliers"));
       } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
+        if (!ignore) setLoading(false);
       }
-    };
-
-    void loadSuppliers();
+    }, 400);
 
     return () => {
       ignore = true;
+      clearTimeout(timeout);
     };
-  }, []);
+  }, [search]);
 
   // Add supplier
   const handleAddProvider = async (formData: ProviderFormData) => {
@@ -140,28 +141,16 @@ export default function ProvidersTable() {
       response = await createSupplier(formData);
     } catch (error) {
       console.error("Failed to create supplier:", error);
-
-      toast.error(
-        getApiErrorMessage(error, "Failed to add supplier"),
-      );
-
+      toast.error(getApiErrorMessage(error, "Failed to add supplier"));
       throw error;
     }
 
-    // Supplier was created. Refresh the first page.
     try {
-      await fetchSuppliers(1, false);
-
-      toast.success(
-        response.message || "Provider added successfully",
-      );
+      await fetchSuppliers(1, search, false);
+      toast.success(response.message || "Provider added successfully");
     } catch (error) {
       console.error("Supplier created, but refresh failed:", error);
-
-      toast.success(
-        response.message || "Provider added successfully",
-      );
-
+      toast.success(response.message || "Provider added successfully");
       toast.error(
         getApiErrorMessage(
           error,
@@ -181,28 +170,16 @@ export default function ProvidersTable() {
       response = await updateSupplier(selectedProvider.id, formData);
     } catch (error) {
       console.error("Failed to update supplier:", error);
-
-      toast.error(
-        getApiErrorMessage(error, "Failed to update provider"),
-      );
-
+      toast.error(getApiErrorMessage(error, "Failed to update provider"));
       throw error;
     }
 
-    // Update succeeded. Refresh the current page.
     try {
-      await fetchSuppliers(pagination.page, false);
-
-      toast.success(
-        response.message || "Provider updated successfully",
-      );
+      await fetchSuppliers(pagination.page, search, false);
+      toast.success(response.message || "Provider updated successfully");
     } catch (error) {
       console.error("Supplier updated, but refresh failed:", error);
-
-      toast.success(
-        response.message || "Provider updated successfully",
-      );
-
+      toast.success(response.message || "Provider updated successfully");
       toast.error(
         getApiErrorMessage(
           error,
@@ -218,40 +195,32 @@ export default function ProvidersTable() {
       setDeleting(true);
 
       await deleteSupplier(id);
+
+      setShowModal(false);
+      setModalAction(null);
+      setModalMessage("");
+
+      toast.success("Provider deleted successfully");
+
+      const nextPage = Math.min(
+        pagination.page,
+        Math.max(1, Math.ceil((pagination.total - 1) / PAGE_SIZE)),
+      );
+
+      try {
+        await fetchSuppliers(nextPage, search, false);
+      } catch (error) {
+        console.error("Supplier deleted, but refresh failed:", error);
+        toast.error(
+          getApiErrorMessage(
+            error,
+            "Provider was deleted, but the supplier list could not be refreshed.",
+          ),
+        );
+      }
     } catch (error) {
       console.error("Failed to delete supplier:", error);
-
-      toast.error(
-        getApiErrorMessage(error, "Failed to delete supplier"),
-      );
-
-      return;
-    }
-
-    // Deletion succeeded. Close confirmation modal.
-    setShowModal(false);
-    setModalAction(null);
-    setModalMessage("");
-
-    toast.success("Provider deleted successfully");
-
-    // Calculate which page to display after deletion.
-    const nextPage = Math.min(
-      pagination.page,
-      Math.max(1, Math.ceil((pagination.total - 1) / PAGE_SIZE)),
-    );
-
-    try {
-      await fetchSuppliers(nextPage, false);
-    } catch (error) {
-      console.error("Supplier deleted, but refresh failed:", error);
-
-      toast.error(
-        getApiErrorMessage(
-          error,
-          "Provider was deleted, but the supplier list could not be refreshed.",
-        ),
-      );
+      toast.error(getApiErrorMessage(error, "Failed to delete supplier"));
     } finally {
       setDeleting(false);
     }
@@ -259,9 +228,7 @@ export default function ProvidersTable() {
 
   // Open delete confirmation
   const openDeleteModal = (supplier: Supplier) => {
-    setModalMessage(
-      `Are you sure you want to delete ${supplier.name}?`,
-    );
+    setModalMessage(`Are you sure you want to delete ${supplier.name}?`);
 
     setModalAction(() => async () => {
       await handleDeleteProvider(supplier.id);
@@ -355,9 +322,7 @@ export default function ProvidersTable() {
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">
-          Suppliers
-        </h1>
+        <h1 className="text-xl font-semibold text-white">Suppliers</h1>
 
         <button
           type="button"
@@ -378,7 +343,10 @@ export default function ProvidersTable() {
         totalPages={pagination.totalPages}
         totalItems={pagination.total}
         pageSize={pagination.limit}
-        onPageChange={fetchSuppliers}
+        onPageChange={(page) => fetchSuppliers(page, search)}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search suppliers..."
       />
 
       {showAddProvider && (

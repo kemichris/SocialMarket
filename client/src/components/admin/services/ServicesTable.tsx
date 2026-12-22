@@ -32,6 +32,7 @@ const PAGE_SIZE = 50;
 export default function ServicesTable() {
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
   const [pagination, setPagination] = useState<PaginationData>({
     page: 1,
@@ -41,37 +42,44 @@ export default function ServicesTable() {
   });
 
   // Fetch services for a particular page
-  const fetchServices = useCallback(async (page = 1) => {
-    try {
-      setLoading(true);
+  const fetchServices = useCallback(
+    async (page = 1, searchTerm = search) => {
+      try {
+        setLoading(true);
 
-      const response = await getServices({
-        page,
-        limit: PAGE_SIZE,
-      });
+        const response = await getServices({
+          page,
+          limit: PAGE_SIZE,
+          search: searchTerm,
+        });
 
-      setServices(response.data);
-      setPagination(response.pagination);
-    } catch (error) {
-      console.error("Failed to fetch services:", error);
+        setServices(response.data);
+        setPagination(response.pagination);
+      } catch (error) {
+        console.error("Failed to fetch services:", error);
 
-      toast.error(
-        getApiErrorMessage(error, "Failed to load services")
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+        toast.error(
+          getApiErrorMessage(error, "Failed to load services"),
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [search],
+  );
 
-  // Initial services request
+  // Initial request and debounced search
   useEffect(() => {
     let ignore = false;
 
-    const loadServices = async () => {
+    const timeout = setTimeout(async () => {
       try {
+        setLoading(true);
+
         const response = await getServices({
           page: 1,
           limit: PAGE_SIZE,
+          search,
         });
 
         if (ignore) return;
@@ -84,21 +92,20 @@ export default function ServicesTable() {
         console.error("Failed to fetch services:", error);
 
         toast.error(
-          getApiErrorMessage(error, "Failed to load services")
+          getApiErrorMessage(error, "Failed to load services"),
         );
       } finally {
         if (!ignore) {
           setLoading(false);
         }
       }
-    };
-
-    void loadServices();
+    }, 400);
 
     return () => {
       ignore = true;
+      clearTimeout(timeout);
     };
-  }, []);
+  }, [search]);
 
   const columns: TableColumn<Service>[] = [
     {
@@ -186,7 +193,10 @@ export default function ServicesTable() {
         totalPages={pagination.totalPages}
         totalItems={pagination.total}
         pageSize={pagination.limit}
-        onPageChange={fetchServices}
+        onPageChange={(page) => fetchServices(page, search)}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search services..."
       />
     </div>
   );

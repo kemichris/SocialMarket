@@ -4,10 +4,11 @@ import api from "../utils/axios";
 interface GetSuppliersParams {
   page?: number;
   limit?: number;
+  search?: string;
 }
 
 export const getSuppliers = async (params: GetSuppliersParams = {}) => {
-  const { data } = await api.get("/suppliers", { params });
+  const { data } = await api.get('/suppliers', { params });
   return data;
 };
 
