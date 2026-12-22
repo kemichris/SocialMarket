@@ -35,7 +35,7 @@ export function AddProvider({ onClose, onSubmit }: AddProviderProps) {
         }));
     };
 
-    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         try {
@@ -53,7 +53,7 @@ export function AddProvider({ onClose, onSubmit }: AddProviderProps) {
             onClick={onClose}
         >
             <section
-                className="w-full max-w-lg rounded-xl border border-[#292D35] bg-[#111318] p-6 shadow-2xl"
+                className="w-full max-w-lg rounded-xl border border-border-dark bg-bg-dark p-6 shadow-2xl"
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className="mb-6 flex items-center justify-between">
@@ -61,7 +61,7 @@ export function AddProvider({ onClose, onSubmit }: AddProviderProps) {
                         <h2 className="text-xl font-semibold text-white">
                             Add Provider
                         </h2>
-                        <p className="mt-1 text-sm text-gray-400">
+                        <p className="mt-1 text-sm text-muted">
                             Add a new supplier to Numly.
                         </p>
                     </div>
@@ -69,7 +69,7 @@ export function AddProvider({ onClose, onSubmit }: AddProviderProps) {
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-gray-400 hover:text-white"
+                        className="text-muted hover:text-white"
                     >
                         <IoClose size={24} />
                     </button>
@@ -87,7 +87,7 @@ export function AddProvider({ onClose, onSubmit }: AddProviderProps) {
                             onChange={handleChange}
                             placeholder="e.g. 5SIM"
                             required
-                            className="w-full rounded-lg border border-[#292D35] bg-[#191C23] px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+                            className="w-full rounded-lg border border-border-dark bg-card-dark px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
                         />
                     </div>
 
@@ -102,7 +102,7 @@ export function AddProvider({ onClose, onSubmit }: AddProviderProps) {
                             onChange={handleChange}
                             placeholder="e.g. 5sim"
                             required
-                            className="w-full rounded-lg border border-[#292D35] bg-[#191C23] px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+                            className="w-full rounded-lg border border-border-dark bg-card-dark px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
                         />
                     </div>
 
@@ -117,7 +117,7 @@ export function AddProvider({ onClose, onSubmit }: AddProviderProps) {
                             onChange={handleChange}
                             placeholder="https://api.example.com"
                             required
-                            className="w-full rounded-lg border border-[#292D35] bg-[#191C23] px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+                            className="w-full rounded-lg border border-border-dark bg-card-dark px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
                         />
                     </div>
 
@@ -129,7 +129,7 @@ export function AddProvider({ onClose, onSubmit }: AddProviderProps) {
                             name="currency"
                             value={formData.currency}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-[#292D35] bg-[#191C23] px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+                            className="w-full rounded-lg border border-border-dark bg-card-dark px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
                         >
                             <option value="USD">USD - US Dollar</option>
                             <option value="EUR">EUR - Euro</option>
@@ -142,7 +142,7 @@ export function AddProvider({ onClose, onSubmit }: AddProviderProps) {
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-lg border border-[#292D35] px-5 py-3 text-sm text-gray-300 hover:bg-[#191C23]"
+                            className="rounded-lg border border-border-dark px-5 py-3 text-sm text-gray-300 hover:bg-card-dark"
                         >
                             Cancel
                         </button>

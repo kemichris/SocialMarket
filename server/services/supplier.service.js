@@ -32,7 +32,9 @@ const sanitizeSupplier = (supplier) => {
 
     return {
         ...safeSupplier,
-        balance: centsToUsd(safeSupplier.balance),
+        balance: safeSupplier.balance == null
+            ? '0.00'
+            : centsToUsd(safeSupplier.balance),
     };
 };
 
