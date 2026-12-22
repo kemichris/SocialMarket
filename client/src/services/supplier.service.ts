@@ -15,3 +15,9 @@ export const createSupplier = async (payload: {
     const { data } = await api.post('/suppliers', payload);
     return data;
 };
+
+
+export const deleteSupplier = async (id: string) => {
+    const { data } = await api.delete(`/suppliers/${id}`);
+    return data;
+};

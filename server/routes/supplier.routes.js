@@ -68,6 +68,16 @@ router.patch(
     supplierControllers.updateSupplierCredentials
 );
 
+// delete supplier by ID
+router.delete(
+    '/:id',
+    verifyOrigin,
+    protectCsrf,
+    protect,
+    authorize('admin'),
+    supplierControllers.deleteSupplier
+);
+
 export default router;
 
 

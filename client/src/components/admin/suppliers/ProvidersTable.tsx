@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaPen } from "react-icons/fa";
@@ -7,11 +8,15 @@ import { Table } from "../../common/table/Table";
 import type { TableColumn } from "../../common/table/tableTypes";
 
 import { AddProvider } from "./AddProvider";
+import { ConfirmationModal } from "../../common/ConfirmationModal";
 
 import {
   getSuppliers,
   createSupplier,
+  deleteSupplier,
 } from "../../../services/supplier.service";
+
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 interface Supplier {
   id: string;
@@ -32,7 +37,15 @@ interface ProviderFormData {
 export default function ProvidersTable() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
+
   const [showAddProvider, setShowAddProvider] = useState(false);
+
+  const [showModal, setShowModal] = useState(false);
+  const [modalAction, setModalAction] = useState<(() => Promise<void>) | null>(
+    null
+  );
+  const [modalMessage, setModalMessage] = useState("");
 
   const fetchSuppliers = async (showLoader = true) => {
     try {
@@ -41,30 +54,97 @@ export default function ProvidersTable() {
       const response = await getSuppliers();
 
       setSuppliers(response.data);
-    } catch (error) {
-      console.error("Failed to fetch suppliers:", error);
-      toast.error("Failed to load suppliers");
     } finally {
       if (showLoader) setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchSuppliers();
+    fetchSuppliers().catch((error) => {
+      console.error("Failed to fetch suppliers:", error);
+      toast.error(getApiErrorMessage(error, "Failed to load suppliers"));
+    });
   }, []);
 
   const handleAddProvider = async (formData: ProviderFormData) => {
+    let res;
+
     try {
-      const res = await createSupplier(formData);
-
-      await fetchSuppliers(false);
-
-      toast.success(res.message || "Provider added successfully");
+      res = await createSupplier(formData);
     } catch (error) {
-      console.error("Failed to add supplier:", error);
-      toast.error("Failed to add supplier");
+      console.error("Failed to create supplier:", error);
+      toast.error(getApiErrorMessage(error, "Failed to add supplier"));
       throw error;
     }
+
+    try {
+      await fetchSuppliers(false);
+      toast.success(res.message || "Provider added successfully");
+    } catch (error) {
+      console.error("Supplier created, but refresh failed:", error);
+
+      toast.success(res.message || "Provider added successfully");
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "Provider was added, but the supplier list could not be refreshed."
+        )
+      );
+    }
+  };
+
+  const handleDeleteProvider = async (id: string) => {
+    try {
+      setDeleting(true);
+
+      await deleteSupplier(id);
+    } catch (error) {
+      console.error("Failed to delete supplier:", error);
+      toast.error(getApiErrorMessage(error, "Failed to delete supplier"));
+      return;
+    }
+
+    // Deletion succeeded. Refresh is a separate operation.
+    setShowModal(false);
+    setModalAction(null);
+    setModalMessage("");
+
+    toast.success("Provider deleted successfully");
+
+    try {
+      await fetchSuppliers(false);
+    } catch (error) {
+      console.error("Supplier deleted, but refresh failed:", error);
+
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "Provider was deleted, but the supplier list could not be refreshed."
+        )
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const openDeleteModal = (supplier: Supplier) => {
+    setModalMessage(
+      `Are you sure you want to delete ${supplier.name}?`
+    );
+
+    setModalAction(() => async () => {
+      await handleDeleteProvider(supplier.id);
+    });
+
+    setShowModal(true);
+  };
+
+  const closeDeleteModal = () => {
+    if (deleting) return;
+
+    setShowModal(false);
+    setModalAction(null);
+    setModalMessage("");
   };
 
   const columns: TableColumn<Supplier>[] = [
@@ -127,7 +207,7 @@ export default function ProvidersTable() {
             type="button"
             onClick={(event) => {
               event.stopPropagation();
-              console.log("Delete", row.id);
+              openDeleteModal(row);
             }}
             className="text-red-500"
             aria-label={`Delete ${row.name}`}
@@ -168,6 +248,14 @@ export default function ProvidersTable() {
           onSubmit={handleAddProvider}
         />
       )}
+
+      <ConfirmationModal
+        isOpen={showModal}
+        message={modalMessage}
+        onConfirm={() => modalAction?.()}
+        onCancel={closeDeleteModal}
+        loading={deleting}
+      />
     </div>
   );
 }

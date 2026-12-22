@@ -90,7 +90,6 @@ export const updateSupplierCredentials = async (req, res, next) => {
     }
 };
 
-
 // Synchronize the 5SIM supplier balance.
 export const syncSupplierBalance = async (req, res, next) => {
     try {
@@ -105,3 +104,17 @@ export const syncSupplierBalance = async (req, res, next) => {
         next(error);
     }
 };
+
+// delete supplier by ID.
+export const deleteSupplier = async (req, res, next) => {
+    try {
+        await supplierServices.deleteSupplier(req.params.id);
+
+        res.status(204).json({
+            success: true,
+            message: 'Supplier deleted successfully.',
+        });
+    } catch (error) {
+        next(error);
+    }
+}

@@ -252,3 +252,21 @@ export const changeSupplierStatus = async (id, status) => {
 
     return sanitizeSupplier(updatedSupplier);
 };
+
+
+// Delete supplier
+export const deleteSupplier = async (id) => {
+    const existingSupplier = await Supplier
+        .where({ id })
+        .first();
+
+    if (!existingSupplier) {
+        throw new ApiError(404, 'Supplier not found.');
+    }
+
+    await Supplier
+        .where({ id })
+        .delete();
+
+
+}
