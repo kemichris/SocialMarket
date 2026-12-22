@@ -6,6 +6,7 @@ export function Providers() {
     <>
       <title>Numly Virtual | Providers</title>
       <ProvidersTable />
+
     </>
   );
 }
