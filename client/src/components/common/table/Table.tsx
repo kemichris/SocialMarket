@@ -2,38 +2,37 @@
 import { TableHeader } from './TableHeader';
 import { TableBody } from './TableBody';
 import { Pagination } from './Pagination';
-import { usePagination } from './UsePagination';
 
 import type { TableColumn } from './tableTypes';
 
 interface TableProps<T> {
     columns: TableColumn<T>[];
     data: T[];
-    pageSize?: number;
     loading?: boolean;
     emptyMessage?: string;
     onRowClick?: (row: T) => void;
     getRowKey: (row: T) => string;
+
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+    pageSize: number;
+    onPageChange: (page: number) => void;
 }
 
 export function Table<T>({
     columns,
     data,
-    pageSize = 10,
     loading = false,
     emptyMessage = 'No data found.',
     onRowClick,
     getRowKey,
+    currentPage,
+    totalPages,
+    totalItems,
+    pageSize,
+    onPageChange,
 }: TableProps<T>) {
-
-    const {
-        currentPage,
-        totalPages,
-        totalItems,
-        paginatedData,
-        nextPage,
-        previousPage,
-    } = usePagination(data, pageSize);
 
     return (
         <div className="mb-16 space-y-4">
@@ -58,7 +57,7 @@ export function Table<T>({
                     ) : (
                         <TableBody
                             columns={columns}
-                            data={paginatedData}
+                            data={data}
                             onRowClick={onRowClick}
                             getRowKey={getRowKey}
                             emptyMessage={emptyMessage}
@@ -75,8 +74,8 @@ export function Table<T>({
                     totalPages={totalPages}
                     totalItems={totalItems}
                     pageSize={pageSize}
-                    onNext={nextPage}
-                    onPrevious={previousPage}
+                    onNext={() => onPageChange(currentPage + 1)}
+                    onPrevious={() => onPageChange(currentPage - 1)}
                 />
             )}
 

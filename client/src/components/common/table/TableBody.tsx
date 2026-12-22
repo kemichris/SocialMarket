@@ -46,7 +46,7 @@ export function TableBody<T>({
                     {columns.map((column) => (
                         <td
                             key={String(column.key)}
-                            className={`px-5 py-4 text-sm text-secondary whitespace-nowrap ${column.className || ''}`}
+                            className={`px-5 py-4 text-sm text-white whitespace-nowrap ${column.className || ''}`}
                         >
                             {column.render
                                 ? column.render(row)

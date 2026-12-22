@@ -30,7 +30,6 @@ export const getServices = async (
 ) => {
     const { search, type, isActive } = filters;
 
-    // Build database filters.
     const where = {};
 
     if (type) {
@@ -41,26 +40,44 @@ export const getServices = async (
         where.isActive = isActive;
     }
 
-    // Retrieve services matching database filters.
+    // Retrieve services
     let services = await Service
         .where(where)
         .orderBy((s) => s.createdAt.desc())
         .all();
 
-    // Apply search across service name and slug.
+    // Apply search
     if (search) {
         const searchTerm = search.toLowerCase();
+
         services = services.filter((service) =>
             service.name.toLowerCase().includes(searchTerm) ||
             service.slug.toLowerCase().includes(searchTerm)
         );
     }
 
-    // Calculate pagination after filtering.
-    const total = services.length;
+    // Retrieve service-country relationships
+    const serviceCountries = await ServiceCountry.all();
+
+    // Count countries for each service
+    const countryCounts = {};
+
+    for (const item of serviceCountries) {
+        countryCounts[item.serviceId] =
+            (countryCounts[item.serviceId] || 0) + 1;
+    }
+
+    // Attach country count to each service
+    const servicesWithCountries = services.map((service) => ({
+        ...service,
+        countries: countryCounts[service.id] || 0,
+    }));
+
+    // Pagination
+    const total = servicesWithCountries.length;
     const offset = (page - 1) * limit;
 
-    const paginatedServices = services.slice(
+    const paginatedServices = servicesWithCountries.slice(
         offset,
         offset + limit
     );
@@ -75,6 +92,7 @@ export const getServices = async (
         },
     };
 };
+
 
 // Get service by id 
 export const getServiceById = async (id) => {

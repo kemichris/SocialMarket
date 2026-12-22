@@ -64,14 +64,9 @@ export const sidebarData = [
         path: '/admin/supply/providers/offers',
       },
       {
-        name: 'Pricing',
-        icon: FaTags,
-        path: '/admin/supply/pricing',
-      },
-      {
-        name: 'Supplier routing',
-        icon: FaRoute,
-        path: '/admin/supply/routing',
+        name: 'Services',
+        icon: FaBriefcase,
+        path: '/admin/supply/services',
       },
       {
         name: 'Countries',
@@ -79,10 +74,16 @@ export const sidebarData = [
         path: '/admin/supply/countries',
       },
       {
-        name: 'Services',
-        icon: FaBriefcase,
-        path: '/admin/supply/services',
+        name: 'Service availability',
+        icon: FaRoute,
+        path: '/admin/supply/routing',
       },
+      {
+        name: 'Pricing',
+        icon: FaTags,
+        path: '/admin/supply/pricing',
+      },
+      
       {
         name: 'Operators',
         icon: FaStopCircle,
