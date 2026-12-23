@@ -1,5 +1,6 @@
 import { DashboardLayout } from "../pages/layouts/DashboardLayout";
 import { Dashboard } from "../pages/user/Dashboard";
+import { NumberHistory } from "../pages/user/NumberHistory";
 
 
 export const userRoutes = [
@@ -9,6 +10,10 @@ export const userRoutes = [
       {
         path: "/dashboard",
         element: <Dashboard />,
+      },
+      {
+        path: "/dashboard/number",
+        element: <NumberHistory />,
       },
       
     ],

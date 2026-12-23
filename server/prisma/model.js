@@ -26,3 +26,8 @@ export const WalletTransaction = db.orm.public.WalletTransaction
 // Orders
 export const Order = db.orm.public.Order;
 
+// Virtual numbers
+export const VirtualNumber = db.orm.VirtualNumber
+export const SMSMessage = db.orm.SMSMessage
+
+
