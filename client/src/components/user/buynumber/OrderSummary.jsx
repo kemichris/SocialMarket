@@ -22,11 +22,7 @@ export function OrderSummary({
 
   // Fetch the latest supplier price whenever the selection changes.
   useEffect(() => {
-    if (!selectedCountry?.id || !selectedService?.id) {
-      setPrice(null);
-      setAvailableQuantity(0);
-      return;
-    }
+    if (!selectedCountry?.id || !selectedService?.id) return;
 
     let cancelled = false;
 
@@ -80,21 +76,21 @@ export function OrderSummary({
       <div className="space-y-5">
         <div className="space-y-4">
           <div className="flex justify-between gap-3 text-sm">
-            <span className="text-muted-light">Country</span>
-            <span className="font-medium text-secondary">
+            <span className="text-white">Country</span>
+            <span className="font-medium text-white">
               {selectedCountry?.name ?? "Not selected"}
             </span>
           </div>
 
           <div className="flex justify-between gap-3 text-sm">
-            <span className="text-muted-light">Service</span>
-            <span className="font-medium text-secondary">
+            <span className="text-white">Service</span>
+            <span className="font-medium text-white">
               {selectedService?.name ?? "Not selected"}
             </span>
           </div>
 
           <div className="flex justify-between gap-3 text-sm">
-            <span className="text-muted-light">Price</span>
+            <span className="text-white">Price</span>
 
             <span className="font-semibold text-green-light">
               {loadingPrice ? (
@@ -112,8 +108,8 @@ export function OrderSummary({
 
           {price !== null && (
             <div className="flex justify-between gap-3 text-sm">
-              <span className="text-muted-light">Availability</span>
-              <span className="font-medium text-secondary">
+              <span className="text-white">Availability</span>
+              <span className="font-medium text-white">
                 {availableQuantity > 0
                   ? `${availableQuantity} available`
                   : "Out of stock"}
@@ -123,12 +119,12 @@ export function OrderSummary({
         </div>
 
         <div className="rounded-lg border border-border-dark bg-bg-dark p-3">
-          <div className="mb-2 flex items-center gap-2 text-sm text-muted-light">
+          <div className="mb-2 flex items-center gap-2 text-sm text-white">
             <FaWallet className="text-green-light" />
             Wallet Balance
           </div>
 
-          <p className="text-lg font-bold text-secondary">
+          <p className="text-lg font-bold text-white">
             ₦
             {Number(walletBalance).toLocaleString("en-NG", {
               minimumFractionDigits: 2,

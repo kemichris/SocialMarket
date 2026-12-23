@@ -1,14 +1,30 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FiArrowLeft } from "react-icons/fi";
 
 import { CountrySelector } from "../../components/user/buynumber/CountrySelector";
 import { ServiceSelector } from "../../components/user/buynumber/ServiceSelector";
 import { OrderSummary } from "../../components/user/buynumber/OrderSummary";
 
+import { getUserDashboard } from "../../services/user.service";
+
 export function BuyNumber() {
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [selectedService, setSelectedService] = useState(null);
   const [step, setStep] = useState(1);
+  const [walletBalance, setWalletBalance] = useState(0);
+
+  useEffect(() => {
+    const fetchWalletBalance = async () => {
+      try {
+        const response = await getUserDashboard();
+        setWalletBalance(Number(response.data.walletBalance));
+      } catch (error) {
+        console.error("Failed to fetch wallet balance:", error);
+      }
+    };
+
+    fetchWalletBalance();
+  }, []);
 
   const handleCountrySelect = (country) => {
     setSelectedCountry(country);
@@ -134,6 +150,7 @@ export function BuyNumber() {
             <OrderSummary
               selectedCountry={selectedCountry}
               selectedService={selectedService}
+              walletBalance={walletBalance}
             />
           )}
         </div>

@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { FiSearch } from "react-icons/fi";
 
@@ -14,27 +15,37 @@ export function ServiceSelector({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!selectedCountry) {
-      setServices([]);
-      return;
-    }
+    if (!selectedCountry?.id) return;
+
+    let cancelled = false;
 
     const fetchServices = async () => {
       setLoading(true);
 
       try {
         const response = await getCountryServices(selectedCountry.id);
-        setServices(response.data);
+
+        if (!cancelled) {
+          setServices(response.data);
+        }
       } catch (error) {
-        console.error("Failed to fetch countries:", error);
-        getApiErrorMessage(error);
+        if (!cancelled) {
+          console.error("Failed to fetch services:", error);
+          getApiErrorMessage(error);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchServices();
-  }, [selectedCountry]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedCountry?.id]);
 
   const filteredServices = useMemo(() => {
     return services.filter((service) =>
