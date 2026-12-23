@@ -74,7 +74,7 @@ export function Header({ username, sidebarOpen, setSidebarOpen }: HeaderProps) {
 
       {/* Left */}
       <div>
-        <p className="text-sm text-muted">Welcome back, {username}</p>
+        <p className="text-sm text-primary">Welcome back, <span className="text-lg">{username}</span></p>
       </div>
 
       {/* Right */}

@@ -16,7 +16,7 @@ export const sidebarData = [
       {
         name: "Dashboard",
         icon: MdDashboard,
-        path: "/admin",
+        path: "/dashboard",
       },
       {
         name: "Number History",
