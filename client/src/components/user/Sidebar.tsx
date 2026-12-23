@@ -5,9 +5,10 @@ import logo from '../../assets/numly-logo2.png'
 interface SidebarProps {
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
+  balance: string
 }
 
-export function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
+export function Sidebar({ sidebarOpen, setSidebarOpen, balance }: SidebarProps) {
   return (
     <aside
       className={`
@@ -34,6 +35,12 @@ export function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
       <div className="h-15 flex items-center px-6  mb-6 ">
         <img src={logo} alt="" className="w-22 h-auto" />
       </div>
+      <div className="p-4 rounded-2xl bg-linear-to-r from-card-dark to-green-light flex flex-col gap-1 mb-6">
+        <p className="text-sm text-muted-light ">Wallet</p>
+        <small className=" text-3xl text-white font-bold ">{balance}</small>
+        <button className="bg-green-light text-sm rounded py-1 px-3 text-white w-fit">Top up</button>
+      </div>
+      
 
       {sidebarData.map((section) => (
         <div key={section.title} className="mb-8">

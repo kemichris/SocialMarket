@@ -1,5 +1,5 @@
 import { DashboardLayout } from "../pages/layouts/DashboardLayout";
-import { Dashboard } from "../pages/admin/Dashboard";
+import { Dashboard } from "../pages/user/Dashboard";
 
 
 export const userRoutes = [

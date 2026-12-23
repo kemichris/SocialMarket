@@ -32,7 +32,7 @@ export function SidebarItem({ link, setSidebarOpen }: SidebarItemProps) {
                 rounded-xl
                 mb-2
                 transition-all
-                ${isActive ? 'bg-blue-dark text-primary' : 'text-white hover:bg-hover-2 hover:text-hover-text'}
+                ${isActive ? 'bg-blue-dark text-primary' : 'text-gray-300 hover:bg-hover-2 hover:text-hover-text'}
             `}
         >
             <Icon size={20} />
