@@ -1,7 +1,16 @@
-import { DashboardLayout } from '../pages/layouts/DashboardLayout'
-import { WorkspacePage } from '../pages/WorkspacePage'
+import { DashboardLayout } from "../pages/layouts/DashboardLayout";
+import { Dashboard } from "../pages/admin/Dashboard";
 
-export const userRoutes = [{ element: <DashboardLayout />, children: [
-  { path: '/dashboard', element: <WorkspacePage /> },
-  { path: '/app/*', element: <WorkspacePage /> },
-]}]
+
+export const userRoutes = [
+  {
+    element: <DashboardLayout />,
+    children: [
+      {
+        path: "/dashboard",
+        element: <Dashboard />,
+      },
+      
+    ],
+  },
+];
