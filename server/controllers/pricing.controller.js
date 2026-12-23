@@ -136,3 +136,23 @@ export const getCatalogueManagement = async (req, res, next) => {
         next(error);
     }
 };
+
+// Get live service price
+export const getLiveServicePrice = async (req, res, next) => {
+    try {
+        const { serviceId, countryId } = req.params;
+
+        const result = await pricingServices.getLiveServicePrice(
+            serviceId,
+            countryId
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Live service price retrieved successfully',
+            data: result,
+        });
+    } catch (error) {
+        next(error);
+    }
+};

@@ -180,6 +180,7 @@ export const syncFiveSimCatalogue = async () => {
                     name: item.countryName,
                     code: alpha2,
                     isoCode: alpha3,
+                    slug: item.country,
                     dialCode: item.dialCode || null,
                     flag: getCountryFlag(alpha2),
                     isActive: true,
@@ -288,9 +289,14 @@ export const syncFiveSimCatalogue = async () => {
                 .where({})
                 .all();
 
+            const existingCountryMap = new Map(
+                existingCountries.map((country) => [country.isoCode, country])
+            );
+
             const existingCountryCodes = new Set(
                 existingCountries.map((country) => country.isoCode)
             );
+
 
             const missingCountries = [...countryMap.values()].filter(
                 (country) => !existingCountryCodes.has(country.isoCode)
@@ -301,6 +307,20 @@ export const syncFiveSimCatalogue = async () => {
                 missingCountries,
                 ['isoCode']
             );
+
+            for (const [isoCode, countryData] of countryMap) {
+                const existingCountry = existingCountryMap.get(isoCode);
+
+                if (
+                    existingCountry &&
+                    countryData.slug &&
+                    existingCountry.slug !== countryData.slug
+                ) {
+                    await Country
+                        .where({ id: existingCountry.id })
+                        .update({ slug: countryData.slug });
+                }
+            }
 
             // Reload countries to get IDs for new and existing records.
             const allCountries = await Country

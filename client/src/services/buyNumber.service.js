@@ -15,3 +15,11 @@ export const getCountryServices = async (countryId) => {
     const { data } = await api.get(`/services/country/${countryId}`);
     return data;
 };
+
+export const getLiveServicePrice = async (countryId, serviceId) => {
+    const { data } = await api.get(
+        `/pricing/live/${countryId}/${serviceId}`
+    );
+
+    return data;
+};

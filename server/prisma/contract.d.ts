@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'2fadf9c14219b8f6f5800c68e5feff8ab2136e68c30bf93dcacd80d29fae508a'>;
+  StorageHashBase<'f2d0e097469b3efa6efc5abc7a47755979d4c947ec699785256ed581f519c147'>;
 export type ExecutionHash =
   ExecutionHashBase<'2b92754bc702f9f11fb430daba9368941b8d0a191c4f8f66afedb2aba9fb74a3'>;
 export type ProfileHash =
@@ -517,6 +517,7 @@ export namespace Models {
     isActive: FieldOutputTypes['public']['Country']['isActive'];
     isoCode: FieldOutputTypes['public']['Country']['isoCode'];
     name: FieldOutputTypes['public']['Country']['name'];
+    slug: FieldOutputTypes['public']['Country']['slug'];
     updatedAt: FieldOutputTypes['public']['Country']['updatedAt'];
     orders: public_Order[];
     services: public_ServiceCountry[];
@@ -1048,6 +1049,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly slug: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly updatedAt: {
@@ -3615,6 +3622,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly slug: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -3682,6 +3693,7 @@ type ContractBase = Omit<
                 readonly isActive: { readonly column: 'isActive' };
                 readonly isoCode: { readonly column: 'isoCode' };
                 readonly name: { readonly column: 'name' };
+                readonly slug: { readonly column: 'slug' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };

@@ -519,6 +519,13 @@
                   "kind": "scalar"
                 }
               },
+              "slug": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -617,6 +624,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "slug": {
+                  "column": "slug"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -4091,6 +4101,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "slug": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -7166,7 +7181,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2fadf9c14219b8f6f5800c68e5feff8ab2136e68c30bf93dcacd80d29fae508a"
+    "storageHash": "f2d0e097469b3efa6efc5abc7a47755979d4c947ec699785256ed581f519c147"
   },
   "execution": {
     "executionHash": "2b92754bc702f9f11fb430daba9368941b8d0a191c4f8f66afedb2aba9fb74a3",

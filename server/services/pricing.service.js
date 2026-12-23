@@ -11,12 +11,15 @@ import {
 
 import { db } from '../prisma/db.js';
 
+import { getFiveSimProducts } from '../integrations/fiveSim/fiveSim.catalogue.js';
+
 import ApiError from '../utils/apiError.utils.js';
 
 import {
     nairaToKobo,
     koboToNaira,
     centsToUsd,
+    usdToCents
 } from '../utils/money.utils.js';
 
 import {
@@ -400,5 +403,94 @@ export const getCatalogueManagement = async (page = 1, limit = 20, search = '') 
             limit,
             totalPages: Math.ceil(total / limit),
         },
+    };
+};
+
+
+export const getLiveServicePrice = async (serviceId, countryId) => {
+    // Validate service.
+    const service = await Service
+        .where({ id: serviceId })
+        .first();
+
+    if (!service || !service.isActive) {
+        throw new ApiError(404, 'Active service not found');
+    }
+
+    // Validate country.
+    const country = await Country
+        .where({ id: countryId })
+        .first();
+
+    if (!country || !country.isActive) {
+        throw new ApiError(404, 'Active country not found');
+    }
+
+    // Confirm service is available in this country.
+    const serviceCountry = await ServiceCountry
+        .where({ serviceId, countryId })
+        .first();
+
+    if (!serviceCountry || !serviceCountry.isActive) {
+        throw new ApiError(
+            400,
+            'This service is not available in the selected country'
+        );
+    }
+
+    // Fetch current products from 5SIM.
+    const products = await getFiveSimProducts(
+        country.slug,
+        'any'
+    );
+
+    // Retrieve the selected service's offer.
+    const offer = products?.[service.slug];
+
+    if (!offer || Number(offer.Qty) <= 0) {
+        throw new ApiError(
+            404,
+            'This service is currently unavailable in the selected country'
+        );
+    }
+
+    const supplierPriceCents = usdToCents(String(offer.Price));
+
+    if (
+        !Number.isFinite(supplierPriceCents) ||
+        supplierPriceCents <= 0
+    ) {
+        throw new ApiError(502, 'Invalid supplier price received');
+    }
+
+    // Get global pricing rule.
+    const pricingRule = await getGlobalPricingRule();
+
+    if (!pricingRule.isActive) {
+        throw new ApiError(400, 'Global pricing rule is inactive');
+    }
+
+    // Get current exchange rate.
+    const exchangeRate = await getCurrentExchangeRate();
+
+    // Calculate Numly selling price.
+    const calculation = calculateSellingPrice(
+        supplierPriceCents,
+        exchangeRate.rate,
+        pricingRule.markupValue
+    );
+
+    return {
+        service: {
+            id: service.id,
+            name: service.name,
+        },
+        country: {
+            id: country.id,
+            name: country.name,
+        },
+        available: true,
+        availableQuantity: Number(offer.Qty),
+        sellingPrice: koboToNaira(calculation.sellingPrice),
     };
 };

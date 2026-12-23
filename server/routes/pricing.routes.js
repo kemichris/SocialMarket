@@ -71,6 +71,13 @@ router.get(
     pricingControllers.getCatalogueManagement
 );
 
+router.get(
+    '/live/:countryId/:serviceId',
+    protect,
+    authorize('user'),
+    pricingControllers.getLiveServicePrice
+);
+
 // Activate or deactivate global pricing rule.
 router.patch(
     '/status',

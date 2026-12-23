@@ -171,6 +171,7 @@ model Country {
     isoCode  String  @unique
     dialCode String?
     flag     String?
+    slug     String?
     isActive Boolean @default(true)
 
     createdAt DateTime @default(now())
