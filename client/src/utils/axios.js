@@ -57,7 +57,7 @@ const redirectToServerError = () => {
 
 // These HTTP statuses indicate that the server is
 // unavailable or unable to process the request.
-const serverErrorStatuses = [500, 502, 503, 504];
+const serverErrorStatuses = [502, 503, 504];
 
 // ======================================================
 // TOKEN REFRESH QUEUE
