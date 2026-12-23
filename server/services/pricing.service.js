@@ -306,3 +306,99 @@ export const calculateServicePrice = async (serviceId, countryId) => {
         sellingPrice: koboToNaira(calculation.sellingPrice),
     };
 };
+
+// Catalogue
+export const getCatalogueManagement = async (page = 1, limit = 20, search = '') => {
+    page = Math.max(1, Number(page) || 1);
+    limit = Math.max(1, Number(limit) || 20);
+
+    const pricingRule = await getGlobalPricingRule();
+
+    const exchangeRate = await getCurrentExchangeRate();
+
+    const supplierServices = await SupplierService.where({}).all();
+
+    const [suppliers, services, countries] = await Promise.all([
+        Supplier.where({}).all(),
+        Service.where({}).all(),
+        Country.where({}).all(),
+    ]);
+
+    const supplierMap = new Map(suppliers.map((item) => [item.id, item]));
+    const serviceMap = new Map(services.map((item) => [item.id, item]));
+    const countryMap = new Map(countries.map((item) => [item.id, item]));
+
+    let catalogue = supplierServices
+        .map((offer) => {
+            const supplier = supplierMap.get(offer.supplierId);
+            const service = serviceMap.get(offer.serviceId);
+            const country = countryMap.get(offer.countryId);
+
+            if (!supplier || !service || !country) return null;
+
+            const calculation = calculateSellingPrice(
+                offer.supplierPrice,
+                exchangeRate.rate,
+                pricingRule.markupValue
+            );
+
+            return {
+                id: offer.id,
+
+                service: {
+                    id: service.id,
+                    name: service.name,
+                    slug: service.slug,
+                },
+
+                country: {
+                    id: country.id,
+                    name: country.name,
+                    code: country.isoCode,
+                    flag: country.flag,
+                },
+
+                supplier: {
+                    id: supplier.id,
+                    name: supplier.name,
+                },
+
+                supplierPrice: centsToUsd(offer.supplierPrice),
+
+                supplierCost: koboToNaira(calculation.supplierCostKobo),
+
+                markupValue: koboToNaira(pricingRule.markupValue),
+
+                sellingPrice: koboToNaira(calculation.sellingPrice),
+
+                isAvailable: offer.isAvailable,
+            };
+        })
+        .filter(Boolean);
+
+    if (search.trim()) {
+        const term = search.trim().toLowerCase();
+
+        catalogue = catalogue.filter((item) =>
+            item.service.name.toLowerCase().includes(term) ||
+            item.country.name.toLowerCase().includes(term) ||
+            item.supplier.name.toLowerCase().includes(term)
+        );
+    }
+
+    const total = catalogue.length;
+
+    const offset = (page - 1) * limit;
+
+    const paginatedCatalogue = catalogue.slice(offset, offset + limit);
+
+    return {
+        catalogue: paginatedCatalogue,
+        pagination: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
+        },
+    };
+};

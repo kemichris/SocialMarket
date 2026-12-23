@@ -62,6 +62,15 @@ router.get(
     pricingControllers.getPricingHistory
 );
 
+// Get Catalogue Management
+router.get(
+    '/catalogue',
+    protect,
+    authorize('admin'),
+    validate(pricingValidators.getCatalogueManagementSchema, 'query'),
+    pricingControllers.getCatalogueManagement
+);
+
 // Activate or deactivate global pricing rule.
 router.patch(
     '/status',

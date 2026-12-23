@@ -30,3 +30,17 @@ export const getCountries = async (params: GetCountriesParams = {}) => {
 
   return data;
 };
+
+
+interface GetCatalogueParams {
+    page?: number;
+    limit?: number;
+    search?: string;
+}
+
+export const getCatalogueManagement = async (
+    params: GetCatalogueParams = {}
+) => {
+    const { data } = await api.get('/pricing/catalogue', { params });
+    return data;
+};

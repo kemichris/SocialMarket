@@ -113,3 +113,26 @@ export const calculateServicePrice = async (req, res, next) => {
         next(error);
     }
 };
+
+
+// Get Catalogue Management
+export const getCatalogueManagement = async (req, res, next) => {
+    try {
+        const { page, limit, search } = req.validatedData;
+
+        const result = await pricingServices.getCatalogueManagement(
+            page,
+            limit,
+            search
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Catalogue retrieved successfully',
+            data: result.catalogue,
+            pagination: result.pagination,
+        });
+    } catch (error) {
+        next(error);
+    }
+};

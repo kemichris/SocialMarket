@@ -3,6 +3,7 @@ import { Dashboard } from "../pages/admin/Dashboard";
 import { Providers } from "../pages/admin/Providers";
 import { Services } from "../pages/admin/Services";
 import { Countries } from "../pages/admin/Countries";
+import { Catalogue } from "../pages/admin/Catalogue";
 
 export const adminRoutes = [
   {
@@ -23,6 +24,10 @@ export const adminRoutes = [
       {
         path: "/admin/supply/countries",
         element: <Countries />,
+      },
+       {
+        path: "/admin/supply/catalogue",
+        element: <Catalogue />,
       },
     ],
   },
