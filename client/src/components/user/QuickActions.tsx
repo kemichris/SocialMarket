@@ -8,7 +8,7 @@ export function QuickActions() {
     return (
         <section className="mt-12">
             <h3 className="text-lg text-primary mb-4 ">Quick Actions</h3>
-            <div className="flex gap-3 items-start">
+            <div className="flex gap-3 items-start flex-wrap">
                 <Link className={`${cl}`} to='/deposit'>Top up <FaArrowRight /> </Link>
                 <Link className={`${cl}`} to='/deposit'>Buy Number <FaArrowRight /> </Link>
                 <Link className={`${cl}`} to='/deposit'>My Numbers <FaArrowRight /> </Link>

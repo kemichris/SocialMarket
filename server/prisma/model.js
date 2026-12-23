@@ -22,3 +22,7 @@ export const PriceHistory = db.orm.public.PriceHistory;
 // Wallet management
 export const Wallet = db.orm.public.Wallet;
 export const WalletTransaction = db.orm.public.WalletTransaction
+
+// Orders
+export const Order = db.orm.public.Order;
+

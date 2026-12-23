@@ -18,15 +18,6 @@ interface TransactionProps {
 export function RecentTransaction({ transactions }: TransactionProps) {
   const columns: TableColumn<Transaction>[] = [
     {
-      key: 'reference',
-      label: 'Reference',
-      render: (row) => (
-        <span className="font-medium text-white">
-          {row.reference}
-        </span>
-      ),
-    },
-    {
       key: 'date',
       label: 'Date',
       render: (row) => (
@@ -36,6 +27,15 @@ export function RecentTransaction({ transactions }: TransactionProps) {
             month: 'short',
             year: 'numeric',
           })}
+        </span>
+      ),
+    },
+    {
+      key: 'reference',
+      label: 'Reference',
+      render: (row) => (
+        <span className="font-medium text-white">
+          {row.reference}
         </span>
       ),
     },
@@ -81,7 +81,7 @@ export function RecentTransaction({ transactions }: TransactionProps) {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 mt-12">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-white">
           Recent Transactions

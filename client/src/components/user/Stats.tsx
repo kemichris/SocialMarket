@@ -3,7 +3,7 @@ import { StatsCard } from "./StatsCard";
 interface StatsProps {
   statsDatas: {
     title: string;
-    value: number;
+    value: string | number;
     icon: React.ElementType;
     bg: string;
   }[];
