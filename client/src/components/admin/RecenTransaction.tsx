@@ -81,7 +81,7 @@ export function RecentTransactions({
 
       {/* Table */}
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[750px] text-left">
+        <table className="w-full min-w-187.5 text-left">
           <thead>
             <tr className="border-b border-border-dark text-xs uppercase text-secondary">
               <th className="px-5 py-4 font-medium">Transaction ID</th>

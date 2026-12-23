@@ -1,4 +1,3 @@
-
 import { TableHeader } from "./TableHeader";
 import { TableBody } from "./TableBody";
 import { Pagination } from "./Pagination";
@@ -13,15 +12,17 @@ interface TableProps<T> {
   onRowClick?: (row: T) => void;
   getRowKey: (row: T) => string;
 
-  currentPage: number;
-  totalPages: number;
-  totalItems: number;
-  pageSize: number;
-  onPageChange: (page: number) => void;
+  currentPage?: number;
+  totalPages?: number;
+  totalItems?: number;
+  pageSize?: number;
+  onPageChange?: (page: number) => void;
 
   searchValue?: string;
   onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
+
+  showPagination?: boolean;
 }
 
 export function Table<T>({
@@ -39,6 +40,7 @@ export function Table<T>({
   searchValue,
   onSearchChange,
   searchPlaceholder = "Search...",
+  showPagination = true,
 }: TableProps<T>) {
   return (
     <div className="mb-16 space-y-4">
@@ -86,14 +88,14 @@ export function Table<T>({
       </div>
 
       {/* Pagination */}
-      {!loading && (
+      {!loading && showPagination && (
         <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          pageSize={pageSize}
-          onNext={() => onPageChange(currentPage + 1)}
-          onPrevious={() => onPageChange(currentPage - 1)}
+          currentPage={currentPage ?? 1}
+          totalPages={totalPages ?? 1}
+          totalItems={totalItems ?? 0}
+          pageSize={pageSize ?? 10}
+          onNext={() => onPageChange?.((currentPage ?? 1) + 1)}
+          onPrevious={() => onPageChange?.((currentPage ?? 1) - 1)}
         />
       )}
     </div>

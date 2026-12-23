@@ -1,5 +1,6 @@
 import { FaCoins } from "react-icons/fa";
 import { Stats } from "../../components/user/Stats";
+import { QuickActions } from "../../components/user/QuickActions";
 
 
 export function Dashboard() {
@@ -27,6 +28,7 @@ export function Dashboard() {
     <>
       <title>Numly Virtual | Account</title>
       <Stats statsDatas={statDatas} />
+      <QuickActions />
       
     </>
   );
