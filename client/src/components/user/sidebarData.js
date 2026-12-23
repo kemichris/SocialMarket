@@ -19,7 +19,7 @@ export const sidebarData = [
             {
                 name: "Buy Number",
                 icon: FaMobileScreen,
-                path: "/dashboard/number/buy",
+                path: "/dashboard/buy",
             },
             {
                 name: "Email History",

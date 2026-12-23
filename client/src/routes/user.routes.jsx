@@ -15,7 +15,7 @@ export const userRoutes = [
                 element: <NumberHistory />,
             },
             {
-                path: "/dashboard/number/buy",
+                path: "/dashboard/buy",
                 element: <BuyNumber />,
             },
         ],

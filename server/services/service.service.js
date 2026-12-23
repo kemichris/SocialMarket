@@ -158,7 +158,7 @@ export const deleteService = async (id) => {
     return deletedService;
 };
 
- // Get countries associated with a service.
+// Get countries associated with a service.
 export const getServiceCountries = async (serviceId) => {
     const service = await Service
         .where({ id: serviceId })
@@ -234,4 +234,28 @@ export const updateServiceCountryStatus = async (serviceId, countryId, isActive)
         ...updatedServiceCountry,
         country,
     };
+};
+
+// Get service associated with countries
+export const getCountryServices = async (countryId) => {
+    const serviceCountries = await ServiceCountry
+        .where({ countryId, isActive: true })
+        .all();
+
+    const services = await Service
+        .where({ isActive: true })
+        .all();
+
+    const serviceIds = new Set(
+        serviceCountries.map((item) => item.serviceId)
+    );
+
+    return services
+        .filter((service) => serviceIds.has(service.id))
+        .map((service) => ({
+            id: service.id,
+            name: service.name,
+            icon: service.icon,
+            countryId,
+        }));
 };

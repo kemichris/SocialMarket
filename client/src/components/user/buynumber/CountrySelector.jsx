@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { FiSearch } from "react-icons/fi";
+
 import { getApiErrorMessage } from "../../../utils/apiError";
-
 import { getAllActiveCountries } from "../../../services/buyNumber.service";
-
-import { Loader } from "../../common/Loader";
-
 
 export function CountrySelector({ selectedCountry, onSelect }) {
   const [countries, setCountries] = useState([]);
@@ -15,12 +12,11 @@ export function CountrySelector({ selectedCountry, onSelect }) {
   useEffect(() => {
     const fetchCountries = async () => {
       try {
-        const response = await getAllActiveCountries()
-       
+        const response = await getAllActiveCountries();
         setCountries(response.data);
       } catch (error) {
         console.error("Failed to fetch countries:", error);
-        getApiErrorMessage(error)
+        getApiErrorMessage(error);
       } finally {
         setLoading(false);
       }
@@ -30,9 +26,45 @@ export function CountrySelector({ selectedCountry, onSelect }) {
   }, []);
 
   const filteredCountries = useMemo(() => {
-    return countries.filter((country) =>
-      country.name.toLowerCase().includes(search.toLowerCase()),
-    );
+    const getPriority = (country) => {
+      const name = country.name?.trim().toLowerCase();
+      const isoCode = country.isoCode?.trim().toUpperCase();
+      const code = country.code?.trim().toUpperCase();
+
+      // United States
+      if (
+        name === "united states" ||
+        ["US", "USA"].includes(isoCode) ||
+        ["US", "USA"].includes(code)
+      ) {
+        return 0;
+      }
+
+      // United Kingdom
+      if (
+        name === "united kingdom" ||
+        ["GB", "GBR", "UK"].includes(isoCode) ||
+        ["GB", "GBR", "UK"].includes(code)
+      ) {
+        return 1;
+      }
+
+      return 2;
+    };
+
+    return countries
+      .filter((country) =>
+        country.name.toLowerCase().includes(search.toLowerCase()),
+      )
+      .sort((a, b) => {
+        const priorityDifference = getPriority(a) - getPriority(b);
+
+        if (priorityDifference !== 0) {
+          return priorityDifference;
+        }
+
+        return a.name.localeCompare(b.name);
+      });
   }, [countries, search]);
 
   return (
@@ -55,7 +87,9 @@ export function CountrySelector({ selectedCountry, onSelect }) {
 
       <div className="max-h-120 space-y-1 overflow-y-auto">
         {loading ? (
-          <Loader />
+          <div className="flex items-center justify-center py-8">
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-border-dark border-t-green" />
+          </div>
         ) : filteredCountries.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-light">
             No countries found.

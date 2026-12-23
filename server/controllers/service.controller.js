@@ -130,3 +130,21 @@ export const updateServiceCountryStatus = async (req, res, next) => {
         next(error);
     }
 };
+
+// Get services available in a country
+export const getCountryServices = async (req, res, next) => {
+    try {
+        const { countryId } = req.params;
+
+        const services = await serviceServices.getCountryServices(countryId);
+
+        res.status(200).json({
+            success: true,
+            message: 'Country services retrieved successfully',
+            data: services,
+        });
+    } catch (error) {
+        console.error('GET COUNTRY SERVICES ERROR:', error);
+        next(error);
+    }
+};

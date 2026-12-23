@@ -5,3 +5,13 @@ export const getAllActiveCountries = async ()=> {
     const {data} = await api.get('/countries/active')
     return data
 }
+
+export const getAllActiveServices = async ()=> {
+    const {data} = await api.get('/services/active')
+    return data
+}
+
+export const getCountryServices = async (countryId) => {
+    const { data } = await api.get(`/services/country/${countryId}`);
+    return data;
+};
