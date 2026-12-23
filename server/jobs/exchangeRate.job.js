@@ -38,5 +38,5 @@ export const startExchangeRateJob = () => {
         }
     );
 
-    console.log('Daily exchange rate synchronization scheduled for 8:00 AM WAT.');
+    console.log('Daily exchange rate synchronization scheduled for 9:00 AM WAT.');
 };

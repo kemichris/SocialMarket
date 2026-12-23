@@ -1,4 +1,5 @@
 import { ResponsiveContainer, PieChart, Pie, Tooltip } from "recharts";
+import type { PieSectorShapeProps } from "recharts";
 
 interface OrderStatus {
   status: string;
@@ -53,7 +54,7 @@ export function OrderStatusChart({
               outerRadius={100}
               paddingAngle={3}
               stroke="none"
-              shape={(props: any) => {
+              shape={(props: PieSectorShapeProps) => {
                 const {
                   cx,
                   cy,
@@ -116,7 +117,8 @@ export function OrderStatusChart({
                   "Z",
                 ].join(" ");
 
-                return <path d={path} fill={payload.color} stroke="none" />;
+                const segment = payload as OrderStatus;
+                return <path d={path} fill={segment.color} stroke="none" />;
               }}
             />
 
