@@ -7,7 +7,7 @@ import { Table } from '../../common/table/Table';
 import { getNumberOrders } from '../../../services/order.service';
 import { Loader } from '../../common/Loader';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 15;
 
 const formatNaira = (amount) =>
     new Intl.NumberFormat('en-NG', {

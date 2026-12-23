@@ -36,6 +36,22 @@ export const getCountries = async (req, res, next) => {
     }
 };
 
+// Get all active countries for buying numbers
+export const getAllActiveCountries = async (req, res, next) => {
+    try {
+        const countries = await countryServices.getAllActiveCountries();
+
+        res.status(200).json({
+            success: true,
+            message: 'Countries retrieved successfully',
+            data: countries,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
 // Get Country By ID
 export const getCountryById = async (req, res, next) => {
     try {

@@ -28,6 +28,15 @@ router.get(
 );
 
 router.get(
+    '/active',
+    protect,
+    authorize('user'),
+    countryControllers.getAllActiveCountries
+);
+
+
+
+router.get(
     '/:id',
     protect,
     authorize('admin'),

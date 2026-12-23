@@ -62,6 +62,14 @@ export const getCountries = async (page = 1, limit = 10, filters = {}) => {
     };
 };
 
+// Get all active countries for customer selection
+export const getAllActiveCountries = async () => {
+    return await Country
+        .where({ isActive: true })
+        .orderBy((c) => c.name.asc())
+        .all();
+};
+
 // Get Country By ID
 export const getCountryById = async (id) => {
     const country = await Country
