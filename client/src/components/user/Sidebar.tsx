@@ -35,10 +35,11 @@ export function Sidebar({ sidebarOpen, setSidebarOpen, balance }: SidebarProps) 
       <div className="h-15 flex items-center px-6  mb-6 ">
         <img src={logo} alt="" className="w-22 h-auto" />
       </div>
-      <div className="p-4 rounded-2xl bg-linear-to-r from-card-dark to-green-light flex flex-col gap-1 mb-6">
-        <p className="text-sm text-muted-light ">Wallet</p>
-        <small className=" text-3xl text-white font-bold ">{balance}</small>
-        <button className="bg-green-light text-sm rounded py-1 px-3 text-white w-fit">Top up</button>
+      <div className="relative mb-6 flex flex-col gap-2 overflow-hidden rounded-2xl border border-green/25 bg-linear-to-br from-[#1b2730] via-card-dark to-[#17251f] p-4 shadow-[0_12px_28px_rgba(0,0,0,0.22)]">
+        <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-green/10 blur-2xl" />
+        <p className="relative text-xs font-semibold uppercase tracking-[0.14em] text-muted-light">Wallet</p>
+        <small className="relative text-3xl font-extrabold tracking-tight text-primary">{balance}</small>
+        <button className="relative mt-1 w-fit rounded-lg border border-green-light/40 bg-green-light px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:bg-green hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-light focus-visible:ring-offset-2 focus-visible:ring-offset-card-dark">Top up</button>
       </div>
       
 
