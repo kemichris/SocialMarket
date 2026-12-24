@@ -56,6 +56,11 @@ export const handleMonnifyWebhook = async (req, res, next) => {
 
         // Validate the incoming webhook payload.
         const { eventType, eventData } = req.body || {};
+        console.log('[MONNIFY WEBHOOK RECEIVED]', {
+            eventType,
+            paymentReference: eventData?.paymentReference,
+            receivedAt: new Date().toISOString(),
+        });
 
         if (!eventType || typeof eventType !== 'string') {
             throw new ApiError(400, 'Invalid webhook event.');
@@ -84,6 +89,12 @@ export const handleMonnifyWebhook = async (req, res, next) => {
         // Verify directly with Monnify before crediting the wallet.
         // The payment service handles duplicate processing safely.
         const result = await verifyWalletDeposit(paymentReference);
+
+        console.log('[MONNIFY WEBHOOK PROCESSED]', {
+            paymentReference,
+            status: result.status,
+            alreadyProcessed: result.alreadyProcessed,
+        });
 
         return res.status(200).json({
             success: true,
