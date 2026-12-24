@@ -29,26 +29,31 @@ export function DepositVerify() {
 
         if (cancelled) return;
 
-        // Verify the payment only after CSRF initialization succeeds.
+        // Verify payment after CSRF initialization.
         const result = await verifyDeposit(paymentReference);
 
         if (cancelled) return;
 
-        setStatus(result.status);
+        // Normalize the status to avoid casing inconsistencies.
+        const paymentStatus = result.status?.toUpperCase();
+
+        setStatus(paymentStatus || 'PENDING');
 
         if (result.amount !== undefined) {
           setAmount(result.amount);
         }
 
-        if (result.status === 'SUCCESSFUL') {
+        if (paymentStatus === 'SUCCESSFUL') {
           setMessage('Your wallet has been funded successfully.');
         } else {
           setMessage(
             result.message || 'Your payment is still awaiting confirmation.',
           );
         }
-      } catch {
+      } catch (error) {
         if (cancelled) return;
+
+        console.error('Payment verification failed:', error);
 
         setStatus('PENDING');
         setMessage(
@@ -118,10 +123,10 @@ export function DepositVerify() {
 
           <div className="mt-6 space-y-3">
             <Link
-              to="/wallet"
+              to="/dashboard"
               className="block w-full rounded-lg bg-green px-4 py-3 text-sm font-semibold text-white transition hover:bg-hover"
             >
-              Go to Wallet
+              Go to Dashboard
             </Link>
 
             {!isSuccessful && (

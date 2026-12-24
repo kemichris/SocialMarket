@@ -7,6 +7,8 @@ import logo from "../../assets/numly-logo2.png";
 
 import { getUserDashboard } from "../../services/user.service";
 
+import { formatMoney } from "../../utils/formatMoney";
+
 export function Sidebar({ sidebarOpen, setSidebarOpen }) {
   const [walletBalance, setWalletBalance] = useState(0);
 
@@ -55,11 +57,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen }) {
           Wallet
         </p>
         <small className="relative text-2xl font-extrabold tracking-tight text-primary">
-          ₦
-          {Number(walletBalance).toLocaleString("en-NG", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}
+          {formatMoney(walletBalance)}
         </small>
         <Link to='/dashboard/deposit' className="relative mt-1 w-fit rounded-lg border border-green-light/40 bg-green-light px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:bg-green hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-light focus-visible:ring-offset-2 focus-visible:ring-offset-card-dark">
           Top up

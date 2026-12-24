@@ -134,19 +134,6 @@ export const verifyWalletDeposit = async (paymentReference, userId = null) => {
     // Ask Monnify for the authoritative payment status.
     const verifiedPayment = await verifyMonnifyPayment(paymentReference);
 
-    console.log('MONNIFY VERIFICATION:', {
-        paymentStatus: verifiedPayment.paymentStatus,
-        amountPaid: verifiedPayment.amountPaid,
-        currencyCode: verifiedPayment.currencyCode,
-        transactionReference: verifiedPayment.transactionReference,
-    });
-
-    console.log('NUM​​LY PAYMENT:', {
-        storedAmount: existingPayment.amount,
-        storedAmountType: typeof existingPayment.amount,
-        convertedAmount: nairaToKobo(String(verifiedPayment.amountPaid)),
-    });
-
     if (verifiedPayment.paymentStatus !== 'PAID') {
         return {
             status: verifiedPayment.paymentStatus,
@@ -162,7 +149,7 @@ export const verifyWalletDeposit = async (paymentReference, userId = null) => {
 
     if (
         amountPaidInKobo !== existingPayment.amount ||
-        verifiedPayment.currencyCode !== 'NGN'
+        verifiedPayment.currency !== 'NGN'
     ) {
         throw new ApiError(
             400,

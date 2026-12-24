@@ -9,6 +9,8 @@ import { RecentTransaction } from '../../components/user/RecentTransaction';
 import { Loader } from '../../components/common/Loader';
 import { getUserDashboard } from '../../services/user.service';
 
+import { formatMoney } from '../../utils/formatMoney';
+
 export function Dashboard() {
     const [dashboard, setDashboard] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -34,9 +36,10 @@ export function Dashboard() {
 
     const statDatas = [
         {
+          
             icon: FaMoneyBill,
             title: 'Balance',
-            value: `₦${dashboard.walletBalance.toLocaleString('en-NG')}`,
+            value: formatMoney(dashboard.walletBalance),
             bg: 'bg-green',
         },
         {
@@ -48,7 +51,7 @@ export function Dashboard() {
         {
             icon: FaCoins,
             title: 'Total Spending',
-            value: `₦${dashboard.totalSpend.toLocaleString('en-NG')}`,
+            value: formatMoney(dashboard.totalSpend),
             bg: 'bg-secondary',
         },
     ];

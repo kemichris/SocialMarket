@@ -12,5 +12,5 @@ export const verifyDeposit = async (paymentReference) => {
         paymentReference,
     });
 
-    return data;
+    return data.data;
 };
