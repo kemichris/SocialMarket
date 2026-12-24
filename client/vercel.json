@@ -1,10 +1,5 @@
-
 {
   "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "https://socialmarket-2lfl.onrender.com/api/:path*"
-    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
