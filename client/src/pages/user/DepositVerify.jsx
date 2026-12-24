@@ -1,7 +1,12 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { FiCheckCircle, FiClock, FiXCircle } from 'react-icons/fi';
+import {
+  FiCheckCircle,
+  FiClock,
+  FiXCircle,
+  FiRefreshCw,
+} from 'react-icons/fi';
 
 import { initializeCsrfToken } from '../../utils/axios';
 import { verifyDeposit } from '../../services/deposit.service';
@@ -18,57 +23,53 @@ export function DepositVerify() {
     'Please wait while we confirm your payment.',
   );
   const [amount, setAmount] = useState(null);
+  const [isVerifying, setIsVerifying] = useState(false);
 
-  useEffect(() => {
-    if (!paymentReference) return;
+  // Verify the existing payment using its reference.
+  const verifyPayment = async () => {
+    if (!paymentReference || isVerifying) return;
 
-    let cancelled = false;
+    try {
+      setIsVerifying(true);
+      setStatus('VERIFYING');
+      setMessage('Checking your payment. Please wait...');
 
-    const verifyPayment = async () => {
-      try {
-        // Restore the CSRF token after returning from Monnify.
-        await initializeCsrfToken();
+      // Restore CSRF token before making the verification request.
+      await initializeCsrfToken();
 
-        if (cancelled) return;
+      const result = await verifyDeposit(paymentReference);
 
-        // Verify payment after CSRF initialization.
-        const result = await verifyDeposit(paymentReference);
+      // Normalize payment status.
+      const paymentStatus = result.status?.toUpperCase();
 
-        if (cancelled) return;
+      setStatus(paymentStatus || 'PENDING');
 
-        // Normalize the status to avoid casing inconsistencies.
-        const paymentStatus = result.status?.toUpperCase();
+      if (result.amount !== undefined) {
+        setAmount(result.amount);
+      }
 
-        setStatus(paymentStatus || 'PENDING');
-
-        if (result.amount !== undefined) {
-          setAmount(result.amount);
-        }
-
-        if (paymentStatus === 'SUCCESSFUL') {
-          setMessage('Your wallet has been funded successfully.');
-        } else {
-          setMessage(
-            result.message || 'Your payment is still awaiting confirmation.',
-          );
-        }
-      } catch (error) {
-        if (cancelled) return;
-
-        console.error('Payment verification failed:', error);
-
-        setStatus('PENDING');
+      if (paymentStatus === 'SUCCESSFUL') {
+        setMessage('Your wallet has been funded successfully.');
+      } else {
         setMessage(
-          'We could not confirm your payment yet. Please check your wallet or try again shortly.',
+          result.message || 'Your payment is still awaiting confirmation.',
         );
       }
-    };
+    } catch (error) {
+      console.error('Payment verification failed:', error);
 
+      setStatus('PENDING');
+      setMessage(
+        'We could not confirm your payment yet. Please check your connection and try again.',
+      );
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
+  // Automatically verify payment when returning from Monnify.
+  useEffect(() => {
     verifyPayment();
-
-    return () => {
-      cancelled = true;
-    };
   }, [paymentReference]);
 
   const displayStatus = paymentReference ? status : 'FAILED';
@@ -87,6 +88,8 @@ export function DepositVerify() {
 
       <div className="flex min-h-[60vh] items-center justify-center">
         <section className="w-full max-w-md rounded-xl border border-border-dark bg-card-dark p-6 text-center">
+
+          {/* Payment status icon */}
           <div className="mb-5 flex justify-center">
             {isSuccessful ? (
               <FiCheckCircle className="h-16 w-16 text-green-light" />
@@ -97,6 +100,7 @@ export function DepositVerify() {
             )}
           </div>
 
+          {/* Payment status heading */}
           <h1 className="text-xl font-bold text-secondary">
             {isSuccessful
               ? 'Payment Successful'
@@ -109,6 +113,7 @@ export function DepositVerify() {
             {displayMessage}
           </p>
 
+          {/* Deposit amount */}
           {amount !== null && (
             <div className="mt-5 rounded-lg border border-border-dark bg-bg-dark p-4">
               <p className="text-xs text-muted-light">Deposit Amount</p>
@@ -120,9 +125,26 @@ export function DepositVerify() {
           )}
 
           <div className="mt-6 space-y-3">
+
+            {/* Retry verification */}
+            {!isSuccessful && paymentReference && (
+              <button
+                type="button"
+                onClick={verifyPayment}
+                disabled={isVerifying}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-green px-4 py-3 text-sm font-semibold text-white transition hover:bg-hover disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <FiRefreshCw
+                  className={isVerifying ? 'animate-spin' : ''}
+                />
+
+                {isVerifying ? 'Verifying Payment...' : 'Retry Verification'}
+              </button>
+            )}
+
             <Link
               to="/dashboard"
-              className="block w-full rounded-lg bg-green px-4 py-3 text-sm font-semibold text-white transition hover:bg-hover"
+              className="block w-full rounded-lg border border-border-dark px-4 py-3 text-sm font-semibold text-secondary transition hover:bg-hover-2"
             >
               Go to Dashboard
             </Link>

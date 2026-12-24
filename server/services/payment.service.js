@@ -253,3 +253,60 @@ export const verifyWalletDeposit = async (paymentReference, userId = null) => {
         };
     });
 };
+
+
+
+// Get paginated payment history for a customer.
+export const getPaymentHistory = async (userId, options = {}) => {
+    const page = Math.max(1, Number(options.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(options.limit) || 10));
+
+    const offset = (page - 1) * limit;
+
+    // Build the filter using the customer's ID.
+    const where = {
+        userId,
+        ...(options.status ? { status: options.status } : {}),
+    };
+
+    // Fetch the customer's payments.
+    const payments = await Payment
+        .where(where)
+        .orderBy((payment) => payment.createdAt.desc())
+        .offset(offset)
+        .limit(limit)
+        .all();
+
+    // Count matching payments for pagination.
+    const countResult = await Payment
+        .where(where)
+        .aggregate((aggregate) => ({
+            total: aggregate.count(),
+        }));
+
+    const totalItems = countResult.total;
+
+    return {
+        payments: payments.map((payment) => ({
+            id: payment.id,
+            reference: payment.reference,
+            provider: payment.provider,
+            providerReference: payment.providerReference,
+            amount: koboToNaira(payment.amount),
+            currency: payment.currency,
+            status: payment.status,
+            paymentMethod: payment.paymentMethod,
+            verifiedAt: payment.verifiedAt,
+            createdAt: payment.createdAt,
+        })),
+        pagination: {
+            currentPage: page,
+            limit,
+            totalItems,
+            totalPages: Math.ceil(totalItems / limit),
+            hasNextPage: page < Math.ceil(totalItems / limit),
+            hasPreviousPage: page > 1,
+        },
+    };
+};
+

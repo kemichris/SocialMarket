@@ -29,5 +29,11 @@ router.post('/verify',
 router.post('/monnify/webhook', handleMonnifyWebhook);
 
 
+router.get(
+    '/history',
+    protect,
+    authorize('user'),
+    paymentControllers.getPaymentHistoryController
+);
 
 export default router;

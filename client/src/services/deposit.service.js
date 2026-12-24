@@ -14,3 +14,17 @@ export const verifyDeposit = async (paymentReference) => {
 
     return data.data;
 };
+
+
+// Get paginated customer payment history.
+export const getPaymentHistory = async (page = 1, limit = 15, status = '') => {
+    const { data } = await api.get('/payments/history', {
+        params: {
+            page,
+            limit,
+            ...(status ? { status } : {}),
+        },
+    });
+
+    return data.data;
+};
