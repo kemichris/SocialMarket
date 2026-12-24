@@ -6,6 +6,8 @@ import { FiCheckCircle, FiClock, FiXCircle } from 'react-icons/fi';
 import { initializeCsrfToken } from '../../utils/axios';
 import { verifyDeposit } from '../../services/deposit.service';
 
+import { formatMoney } from '../../utils/formatMoney';
+
 export function DepositVerify() {
   const [searchParams] = useSearchParams();
 
@@ -112,11 +114,7 @@ export function DepositVerify() {
               <p className="text-xs text-muted-light">Deposit Amount</p>
 
               <p className="mt-1 text-2xl font-bold text-green-light">
-                ₦
-                {Number(amount).toLocaleString('en-NG', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+                {formatMoney(amount)}
               </p>
             </div>
           )}
