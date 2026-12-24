@@ -20,8 +20,6 @@ import {
     verifyMonnifyPayment,
 } from '../integrations/monnify/monnify.payment.js';
 
-
-
 // Initialize a customer's wallet deposit.
 export const initializeWalletDeposit = async ({
     userId,
@@ -131,12 +129,68 @@ export const verifyWalletDeposit = async (paymentReference, userId = null) => {
         };
     }
 
+    // Do not reprocess payments that are already in a terminal state.
+    if (existingPayment.status !== 'PENDING') {
+        return {
+            status: existingPayment.status,
+            alreadyProcessed: true,
+            message: 'Payment is no longer pending.',
+        };
+    }
+
     // Ask Monnify for the authoritative payment status.
     const verifiedPayment = await verifyMonnifyPayment(paymentReference);
 
-    if (verifiedPayment.paymentStatus !== 'PAID') {
+    const providerStatus = verifiedPayment.paymentStatus;
+
+    // Map Monnify's terminal statuses to Numly's payment statuses.
+    const terminalStatuses = {
+        FAILED: 'FAILED',
+        EXPIRED: 'FAILED',
+        ABANDONED: 'CANCELLED',
+        CANCELLED: 'CANCELLED',
+    };
+
+    // Mark expired, abandoned or failed payments without crediting the wallet.
+    if (terminalStatuses[providerStatus]) {
+        const localStatus = terminalStatuses[providerStatus];
+
+        const updatedPayment = await db.transaction(async (tx) => {
+            const payment = await tx.orm.public.Payment
+                .where({ id: existingPayment.id })
+                .forUpdate()
+                .first();
+
+            if (!payment) {
+                throw new ApiError(404, 'Payment not found.');
+            }
+
+            // Another request may have completed this payment.
+            if (payment.status !== 'PENDING') {
+                return payment.status;
+            }
+
+            await tx.orm.public.Payment
+                .where({ id: payment.id })
+                .update({
+                    status: localStatus,
+                    verifiedAt: new Date(),
+                });
+
+            return localStatus;
+        });
+
         return {
-            status: verifiedPayment.paymentStatus,
+            status: updatedPayment,
+            alreadyProcessed: updatedPayment !== 'PENDING',
+            message: 'Payment status checked with Monnify.',
+        };
+    }
+
+    // Leave unpaid transactions pending for another verification.
+    if (providerStatus !== 'PAID') {
+        return {
+            status: providerStatus,
             alreadyProcessed: false,
             message: 'Payment has not been confirmed.',
         };
@@ -256,6 +310,8 @@ export const verifyWalletDeposit = async (paymentReference, userId = null) => {
 
 
 
+
+
 // Get paginated payment history for a customer.
 export const getPaymentHistory = async (userId, options = {}) => {
     const page = Math.max(1, Number(options.page) || 1);
@@ -310,3 +366,54 @@ export const getPaymentHistory = async (userId, options = {}) => {
     };
 };
 
+
+// Reconcile pending wallet deposits with Monnify.
+export const reconcilePendingWalletDeposits = async () => {
+    // Allow customers 40 minutes to complete hosted checkout.
+    const MIN_PAYMENT_AGE = 40 * 60 * 1000;
+    const cutoffTime = Date.now() - MIN_PAYMENT_AGE;
+
+    // Fetch only pending Monnify payments.
+    const pendingPayments = await Payment
+        .where({
+            provider: 'MONNIFY',
+            status: 'PENDING',
+        })
+        .orderBy((payment) => payment.createdAt.asc())
+        .all();
+
+    // Skip payments that have not reached the checkout expiry window.
+    const eligiblePayments = pendingPayments.filter(
+        (payment) =>
+            new Date(payment.createdAt).getTime() <= cutoffTime
+    );
+
+    const summary = {
+        checked: 0,
+        stillPending: 0,
+        failed: 0,
+    };
+
+    // Process each payment independently.
+    for (const payment of eligiblePayments) {
+        summary.checked += 1;
+
+        try {
+            const result = await verifyWalletDeposit(payment.reference);
+
+            // Count only payments that Monnify still reports as pending.
+            if (result.status === 'PENDING') {
+                summary.stillPending += 1;
+            }
+        } catch (error) {
+            summary.failed += 1;
+
+            console.error(
+                `Payment reconciliation failed for ${payment.reference}:`,
+                error.message
+            );
+        }
+    }
+
+    return summary;
+};
