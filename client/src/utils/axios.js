@@ -196,6 +196,7 @@ api.interceptors.response.use(
 
                 // Retry the original request with the new cookies
                 // and updated CSRF token.
+                
                 return api(originalRequest);
 
             } catch (refreshError) {
@@ -243,6 +244,7 @@ api.interceptors.response.use(
         // Validation errors, permission errors and other
         // application errors are handled by their respective
         // services or components.
+        
         return Promise.reject(error);
     }
 );

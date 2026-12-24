@@ -111,12 +111,12 @@ export const verifyWalletDeposit = async (paymentReference, userId = null) => {
 
     // Find our internal payment record.
     const existingPayment = await Payment
-    .where({
-        reference: paymentReference,
-        provider: 'MONNIFY',
-        ...(userId ? { userId } : {}),
-    })
-    .first();
+        .where({
+            reference: paymentReference,
+            provider: 'MONNIFY',
+            ...(userId ? { userId } : {}),
+        })
+        .first();
 
     if (!existingPayment) {
         throw new ApiError(404, 'Payment not found.');
@@ -133,6 +133,19 @@ export const verifyWalletDeposit = async (paymentReference, userId = null) => {
 
     // Ask Monnify for the authoritative payment status.
     const verifiedPayment = await verifyMonnifyPayment(paymentReference);
+
+    console.log('MONNIFY VERIFICATION:', {
+        paymentStatus: verifiedPayment.paymentStatus,
+        amountPaid: verifiedPayment.amountPaid,
+        currencyCode: verifiedPayment.currencyCode,
+        transactionReference: verifiedPayment.transactionReference,
+    });
+
+    console.log('NUM​​LY PAYMENT:', {
+        storedAmount: existingPayment.amount,
+        storedAmountType: typeof existingPayment.amount,
+        convertedAmount: nairaToKobo(String(verifiedPayment.amountPaid)),
+    });
 
     if (verifiedPayment.paymentStatus !== 'PAID') {
         return {

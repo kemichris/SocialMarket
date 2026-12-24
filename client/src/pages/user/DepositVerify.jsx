@@ -1,17 +1,19 @@
-import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { FiCheckCircle, FiClock, FiXCircle } from "react-icons/fi";
 
-import { verifyDeposit } from "../../services/deposit.service";
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { FiCheckCircle, FiClock, FiXCircle } from 'react-icons/fi';
+
+import { initializeCsrfToken } from '../../utils/axios';
+import { verifyDeposit } from '../../services/deposit.service';
 
 export function DepositVerify() {
   const [searchParams] = useSearchParams();
 
-  const paymentReference = searchParams.get("paymentReference");
+  const paymentReference = searchParams.get('paymentReference');
 
-  const [status, setStatus] = useState("VERIFYING");
+  const [status, setStatus] = useState('VERIFYING');
   const [message, setMessage] = useState(
-    "Please wait while we confirm your payment.",
+    'Please wait while we confirm your payment.',
   );
   const [amount, setAmount] = useState(null);
 
@@ -22,11 +24,15 @@ export function DepositVerify() {
 
     const verifyPayment = async () => {
       try {
-        const response = await verifyDeposit(paymentReference);
+        // Restore the CSRF token after returning from Monnify.
+        await initializeCsrfToken();
 
         if (cancelled) return;
 
-        const result = response.data;
+        // Verify the payment only after CSRF initialization succeeds.
+        const result = await verifyDeposit(paymentReference);
+
+        if (cancelled) return;
 
         setStatus(result.status);
 
@@ -34,19 +40,19 @@ export function DepositVerify() {
           setAmount(result.amount);
         }
 
-        if (result.status === "SUCCESSFUL") {
-          setMessage("Your wallet has been funded successfully.");
+        if (result.status === 'SUCCESSFUL') {
+          setMessage('Your wallet has been funded successfully.');
         } else {
           setMessage(
-            result.message || "Your payment is still awaiting confirmation.",
+            result.message || 'Your payment is still awaiting confirmation.',
           );
         }
       } catch {
         if (cancelled) return;
 
-        setStatus("PENDING");
+        setStatus('PENDING');
         setMessage(
-          "We could not confirm your payment yet. Please check your wallet or try again shortly.",
+          'We could not confirm your payment yet. Please check your wallet or try again shortly.',
         );
       }
     };
@@ -58,15 +64,15 @@ export function DepositVerify() {
     };
   }, [paymentReference]);
 
-  const displayStatus = paymentReference ? status : "FAILED";
+  const displayStatus = paymentReference ? status : 'FAILED';
 
   const displayMessage = paymentReference
     ? message
-    : "Payment reference was not provided.";
+    : 'Payment reference was not provided.';
 
-  const isSuccessful = displayStatus === "SUCCESSFUL";
+  const isSuccessful = displayStatus === 'SUCCESSFUL';
   const isPending =
-    displayStatus === "VERIFYING" || displayStatus === "PENDING";
+    displayStatus === 'VERIFYING' || displayStatus === 'PENDING';
 
   return (
     <>
@@ -86,10 +92,10 @@ export function DepositVerify() {
 
           <h1 className="text-xl font-bold text-secondary">
             {isSuccessful
-              ? "Payment Successful"
+              ? 'Payment Successful'
               : isPending
-                ? "Payment Processing"
-                : "Payment Verification"}
+                ? 'Payment Processing'
+                : 'Payment Verification'}
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-muted-light">
@@ -102,7 +108,7 @@ export function DepositVerify() {
 
               <p className="mt-1 text-2xl font-bold text-green-light">
                 ₦
-                {Number(amount).toLocaleString("en-NG", {
+                {Number(amount).toLocaleString('en-NG', {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })}
