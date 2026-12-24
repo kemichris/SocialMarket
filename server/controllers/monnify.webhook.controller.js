@@ -9,23 +9,27 @@ const {
     MONNIFY_ENV,
 } = process.env;
 
-// Validate Monnify's webhook signature.
+// Validate Monnify's production webhook signature.
 const verifyWebhookSignature = (rawBody, signature) => {
-    if (!MONNIFY_SECRET_KEY || !rawBody || !signature) {
+    if (
+        !MONNIFY_SECRET_KEY ||
+        !Buffer.isBuffer(rawBody) ||
+        !signature ||
+        !/^[a-fA-F0-9]{128}$/.test(signature)
+    ) {
         return false;
     }
 
     const expectedSignature = crypto
         .createHmac('sha512', MONNIFY_SECRET_KEY)
         .update(rawBody)
-        .digest('hex');
+        .digest();
 
-    const received = Buffer.from(signature, 'hex');
-    const expected = Buffer.from(expectedSignature, 'hex');
+    const receivedSignature = Buffer.from(signature, 'hex');
 
     return (
-        received.length === expected.length &&
-        crypto.timingSafeEqual(received, expected)
+        receivedSignature.length === expectedSignature.length &&
+        crypto.timingSafeEqual(receivedSignature, expectedSignature)
     );
 };
 
@@ -34,7 +38,8 @@ export const handleMonnifyWebhook = async (req, res, next) => {
     try {
         const signature = req.headers['monnify-signature'];
 
-        // Monnify does not send signatures in sandbox.
+        // Sandbox notifications do not contain a signature.
+        // Production notifications must have a valid signature.
         if (MONNIFY_ENV !== 'sandbox') {
             const isValid = verifyWebhookSignature(
                 req.rawBody,
@@ -42,13 +47,21 @@ export const handleMonnifyWebhook = async (req, res, next) => {
             );
 
             if (!isValid) {
-                throw new ApiError(401, 'Invalid Monnify webhook signature.');
+                throw new ApiError(
+                    401,
+                    'Invalid Monnify webhook signature.',
+                );
             }
         }
 
-        const { eventType, eventData } = req.body;
+        // Validate the incoming webhook payload.
+        const { eventType, eventData } = req.body || {};
 
-        // We only process successful collection notifications.
+        if (!eventType || typeof eventType !== 'string') {
+            throw new ApiError(400, 'Invalid webhook event.');
+        }
+
+        // Acknowledge events that are not successful collections.
         if (eventType !== 'SUCCESSFUL_TRANSACTION') {
             return res.status(200).json({
                 success: true,
@@ -58,19 +71,32 @@ export const handleMonnifyWebhook = async (req, res, next) => {
 
         const paymentReference = eventData?.paymentReference;
 
-        if (!paymentReference) {
-            throw new ApiError(400, 'Payment reference is missing.');
+        if (
+            !paymentReference ||
+            typeof paymentReference !== 'string'
+        ) {
+            throw new ApiError(
+                400,
+                'Payment reference is missing.',
+            );
         }
 
-        // The payment service independently verifies the transaction
-        // with Monnify before crediting the wallet.
-        await verifyWalletDeposit(paymentReference);
+        // Verify directly with Monnify before crediting the wallet.
+        // The payment service handles duplicate processing safely.
+        const result = await verifyWalletDeposit(paymentReference);
 
         return res.status(200).json({
             success: true,
             message: 'Webhook processed successfully.',
+            data: {
+                status: result.status,
+                alreadyProcessed: result.alreadyProcessed,
+            },
         });
+
     } catch (error) {
+        // A failed processing attempt must not receive a success response.
+        // Monnify can retry when it does not receive a successful acknowledgement.
         next(error);
     }
 };
