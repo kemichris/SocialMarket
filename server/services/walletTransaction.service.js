@@ -21,6 +21,7 @@ const processWalletTransaction = async ({
     description = null,
     direction,
     referencePrefix,
+    reference = null,
     orderId = null,
     paymentId = null,
 }) => {
@@ -32,7 +33,7 @@ const processWalletTransaction = async ({
         throw new ApiError(400, 'Invalid transaction direction.');
     }
 
-    const reference = generateReference(referencePrefix);
+    const transactionReference = reference || generateReference(referencePrefix);
 
     return db.transaction(async (tx) => {
         const wallet = await tx.orm.public.Wallet
@@ -72,7 +73,7 @@ const processWalletTransaction = async ({
 
         const transaction = await tx.orm.public.WalletTransaction.create({
             walletId: wallet.id,
-            reference,
+            reference: transactionReference,
             type,
             amount,
             balanceBefore,
@@ -107,6 +108,7 @@ export const creditWallet = async ({
     type = 'DEPOSIT',
     description,
     paymentId = null,
+    reference = null,
 }) => {
     if (!['DEPOSIT', 'REFUND', 'ADJUSTMENT'].includes(type)) {
         throw new ApiError(400, 'Invalid wallet credit transaction type.');
@@ -115,14 +117,15 @@ export const creditWallet = async ({
     const amountInKobo = nairaToKobo(String(amount));
 
     return processWalletTransaction({
-        userId,
-        amount: amountInKobo,
-        type,
-        description,
-        paymentId,
-        direction: 'CREDIT',
-        referencePrefix: type === 'DEPOSIT' ? 'DEP' : type === 'REFUND' ? 'REF' : 'ADJ',
-    });
+    userId,
+    amount: amountInKobo,
+    type,
+    description,
+    paymentId,
+    reference,
+    direction: 'CREDIT',
+    referencePrefix: type === 'DEPOSIT' ? 'DEP' : type === 'REFUND' ? 'REF' : 'ADJ',
+});
 };
 
 // Debit wallet.

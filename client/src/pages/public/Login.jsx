@@ -28,6 +28,7 @@ export function Login() {
             const csrfToken = res?.data?.csrfToken;
             const role = res?.data?.user?.role;
             const username = res?.data?.user?.username;
+            const email = res?.data?.user?.email;
             if (!csrfToken) {
                 toast.error("Login failed. Invalid server response.");
                 return;
@@ -39,6 +40,8 @@ export function Login() {
                 localStorage.setItem("role", role);
             if (username)
                 localStorage.setItem("username", username);
+            if (email)
+                localStorage.setItem("email", email);
             toast.success("Login successful!");
             navigate("/dashboard");
         }

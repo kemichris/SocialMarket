@@ -1,6 +1,7 @@
 import { DashboardLayout } from "../pages/layouts/DashboardLayout";
 import { BuyNumber } from "../pages/user/BuyNumber";
 import { Dashboard } from "../pages/user/Dashboard";
+import { Deposit } from "../pages/user/Deposit";
 import { NumberHistory } from "../pages/user/NumberHistory";
 export const userRoutes = [
     {
@@ -17,6 +18,14 @@ export const userRoutes = [
             {
                 path: "/dashboard/buy",
                 element: <BuyNumber />,
+            },
+            {
+                path: "/dashboard/deposit",
+                element: <Deposit />,
+            },
+            {
+                path: "/dashboard/deposit/verify",
+                element: <Deposit />,
             },
         ],
     },

@@ -44,7 +44,7 @@ export const sidebarData = [
             {
                 name: "Top up",
                 icon: FaMoneyBillTransfer,
-                path: "/admin/finance/wallet/topup",
+                path: "/dashboard/deposit",
             },
         ],
     },

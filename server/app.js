@@ -16,7 +16,12 @@ app.use(cors({
 }));
 
 app.use(cookieParser());
-app.use(express.json());
+// app.use(express.json());
+app.use(express.json({
+    verify: (req, res, buf) => {
+        req.rawBody = Buffer.from(buf);
+    },
+}));
 
 app.get('/', (req, res) => {
     res.status(200).json({
