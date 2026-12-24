@@ -109,6 +109,16 @@ api.interceptors.response.use(
     async (error) => {
         const originalRequest = error.config;
 
+        // CSRF initialization is optional for public pages.
+        // Do not redirect users when this request fails.
+        const isCsrfInitialization =
+            originalRequest?.url?.includes('/auth/csrf-token');
+
+        if (isCsrfInitialization) {
+            setCsrfToken(null);
+            return Promise.reject(error);
+        }
+
         // --------------------------------------------------
         // 1. HANDLE NETWORK AND SERVER CONNECTION ERRORS
         // --------------------------------------------------
@@ -199,7 +209,8 @@ api.interceptors.response.use(
                 // show the connection error page instead of login.
                 if (
                     !refreshError.response &&
-                    refreshError.code !== 'ERR_CANCELED'
+                    refreshError.code !== 'ERR_CANCELED' &&
+                    refreshError.code !== 'ECONNABORTED'
                 ) {
                     redirectToServerError();
                 } else if (
