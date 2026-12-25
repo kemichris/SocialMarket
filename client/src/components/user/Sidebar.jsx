@@ -48,21 +48,42 @@ export function Sidebar({ sidebarOpen, setSidebarOpen }) {
                 lg:translate-x-0
             `}
     >
-      <div className="h-15 flex items-center px-6  mb-6 ">
+      <div className="h-15 flex items-center px-6 ">
         <img src={logo} alt="" className="w-22 h-auto" />
       </div>
-      <div className="relative mb-6 flex flex-col gap-2 overflow-hidden rounded-2xl border border-green/25 bg-linear-to-br from-[#1b2730] via-card-dark to-[#17251f] p-4 shadow-[0_12px_28px_rgba(0,0,0,0.22)]">
-        <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-green/10 blur-2xl" />
-        <p className="relative text-xs font-semibold uppercase tracking-[0.14em] text-muted-light">
-          Wallet
+<div className="relative mb-6 overflow-hidden rounded-2xl border border-green/20 bg-linear-to-br from-[#1b3029] via-[#1b272d] to-[#17251f] p-4 shadow-lg">
+
+    <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-green-light/10" />
+    <div className="pointer-events-none absolute -right-4 -top-6 h-24 w-24 rounded-full bg-green/10 blur-2xl" />
+
+    <div className="relative flex items-center justify-between">
+        <p className="text-sm font-medium text-gray-300">My Wallet</p>
+
+        <span className="text-xs font-semibold tracking-wider text-green-light">
+            NGN
+        </span>
+    </div>
+
+    <div className="relative mt-6">
+        <p className="mb-1 text-xs text-gray-400">Available Balance</p>
+
+        <p className="text-xl font-bold tracking-tight text-white">
+            {formatMoney(walletBalance)}
         </p>
-        <small className="relative text-2xl font-extrabold tracking-tight text-primary">
-          {formatMoney(walletBalance)}
-        </small>
-        <Link to='/dashboard/deposit' className="relative mt-1 w-fit rounded-lg border border-green-light/40 bg-green-light px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:bg-green hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-light focus-visible:ring-offset-2 focus-visible:ring-offset-card-dark">
-          Top up
+    </div>
+
+    <div className="relative mt-5 flex items-center justify-between">
+        <div className="h-7 w-10 rounded-md border border-white/20 bg-linear-to-br from-gray-300/40 to-gray-500/20" />
+
+        <Link
+            to="/dashboard/deposit"
+            className="rounded-lg border border-green-light/30 bg-green-light px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-green"
+        >
+            + Top up
         </Link>
-      </div>
+    </div>
+</div>
+```
 
       {sidebarData.map((section) => (
         <div key={section.title} className="mb-8">
