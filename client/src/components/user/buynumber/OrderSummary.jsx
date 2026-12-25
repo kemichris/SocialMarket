@@ -3,6 +3,7 @@ import { FaWallet } from "react-icons/fa";
 
 import { getLiveServicePrice } from "../../../services/buyNumber.service";
 import { getApiErrorMessage } from "../../../utils/apiError";
+import { formatMoney } from "../../../utils/formatMoney";
 
 export function OrderSummary({
   selectedCountry,
@@ -96,10 +97,7 @@ export function OrderSummary({
               {loadingPrice ? (
                 <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-border-dark border-t-green" />
               ) : price !== null ? (
-                `₦${price.toLocaleString("en-NG", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}`
+                formatMoney(price)
               ) : (
                 "—"
               )}
@@ -125,11 +123,7 @@ export function OrderSummary({
           </div>
 
           <p className="text-lg font-bold text-white">
-            ₦
-            {Number(walletBalance).toLocaleString("en-NG", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
+            {formatMoney(walletBalance)}
           </p>
 
           {price !== null && !hasEnoughBalance && (
