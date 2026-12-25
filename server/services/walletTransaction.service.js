@@ -153,9 +153,14 @@ export const debitWallet = async ({
     });
 };
 
-
-// Get authenticated customer's wallet transactions.
-export const getWalletTransactions = async (userId, page = 1, limit = 10) => {
+// Get paginated wallet transactions with optional filters.
+export const getWalletTransactions = async (
+    userId,
+    page = 1,
+    limit = 10,
+    type = null,
+    status = null,
+) => {
     const wallet = await Wallet
         .where({ userId })
         .first();
@@ -166,18 +171,29 @@ export const getWalletTransactions = async (userId, page = 1, limit = 10) => {
 
     const offset = (page - 1) * limit;
 
+    // Build transaction filters.
+    const where = {
+        walletId: wallet.id,
+        ...(type ? { type } : {}),
+        ...(status ? { status } : {}),
+    };
+
+    // Fetch transactions using server-side pagination.
     const transactions = await WalletTransaction
-        .where({ walletId: wallet.id })
+        .where(where)
         .orderBy((transaction) => transaction.createdAt.desc())
         .offset(offset)
         .limit(limit)
         .all();
 
+    // Count transactions matching the same filters.
     const { total } = await WalletTransaction
-        .where({ walletId: wallet.id })
+        .where(where)
         .aggregate((a) => ({
             total: a.count(),
         }));
+
+    const totalPages = Math.ceil(total / limit);
 
     return {
         transactions: transactions.map((transaction) => ({
@@ -190,7 +206,10 @@ export const getWalletTransactions = async (userId, page = 1, limit = 10) => {
             total,
             page,
             limit,
-            totalPages: Math.ceil(total / limit),
+            totalPages,
+            hasNextPage: page < totalPages,
+            hasPreviousPage: page > 1,
         },
     };
 };
+

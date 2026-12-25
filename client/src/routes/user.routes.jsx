@@ -4,6 +4,7 @@ import { Dashboard } from "../pages/user/Dashboard";
 import { Deposit } from "../pages/user/Deposit";
 import { DepositVerify } from "../pages/user/DepositVerify";
 import { NumberHistory } from "../pages/user/NumberHistory";
+import { Transactions } from "../pages/user/Transactions";
 export const userRoutes = [
     {
         element: <DashboardLayout />,
@@ -27,6 +28,11 @@ export const userRoutes = [
             {
                 path: "/dashboard/deposit/verify",
                 element: <DepositVerify />,
+            },
+
+            {
+                path: "/dashboard/wallet/transactions",
+                element: <Transactions />,
             },
         ],
     },
