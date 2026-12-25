@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   FiCheckCircle,
@@ -10,7 +10,6 @@ import {
 
 import { initializeCsrfToken } from '../../utils/axios';
 import { verifyDeposit } from '../../services/deposit.service';
-
 import { formatMoney } from '../../utils/formatMoney';
 
 export function DepositVerify() {
@@ -25,9 +24,14 @@ export function DepositVerify() {
   const [amount, setAmount] = useState(null);
   const [isVerifying, setIsVerifying] = useState(false);
 
+  // Prevent duplicate automatic verification requests.
+  const verificationStarted = useRef(false);
+
   // Verify the existing payment using its reference.
-  const verifyPayment = async () => {
-    if (!paymentReference || isVerifying) return;
+  const verifyPayment = useCallback(async () => {
+    if (!paymentReference || verificationStarted.current && isVerifying) {
+      return;
+    }
 
     try {
       setIsVerifying(true);
@@ -65,12 +69,20 @@ export function DepositVerify() {
     } finally {
       setIsVerifying(false);
     }
-  };
+  }, [paymentReference, isVerifying]);
 
   // Automatically verify payment when returning from Monnify.
   useEffect(() => {
-    verifyPayment();
-  }, [paymentReference]);
+    if (!paymentReference || verificationStarted.current) return;
+
+    verificationStarted.current = true;
+
+    const timer = setTimeout(() => {
+      verifyPayment();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [paymentReference, verifyPayment]);
 
   const displayStatus = paymentReference ? status : 'FAILED';
 
@@ -79,6 +91,7 @@ export function DepositVerify() {
     : 'Payment reference was not provided.';
 
   const isSuccessful = displayStatus === 'SUCCESSFUL';
+
   const isPending =
     displayStatus === 'VERIFYING' || displayStatus === 'PENDING';
 
